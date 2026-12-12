@@ -1,0 +1,46 @@
+.island-page { --lake-top: #6d9ea2; --lake-bottom: #23485e; --hills: #40676c; min-height: 100svh; padding: 0 0 1rem; background: #142e36; color: #fff4de; }
+.island-page[data-night="true"] { --lake-top: #344361; --lake-bottom: #111c33; --hills: #233747; }
+.island-header { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .75rem clamp(.75rem, 4vw, 3rem); }
+.island-header nav { display: flex; gap: .7rem; flex-wrap: wrap; }
+.island-header a { color: #fff0d4; font-size: .9rem; text-underline-offset: .25em; }
+.island-page button { padding: .53rem .85rem; background: #243f46; color: #fff3d8; border: 1px solid #e8dbab55; font-size: .88rem; }
+.island-page button:hover, .island-page button[aria-pressed="true"], .island-page .island-action { background: #f0d79e; color: #223239; }
+.island-page :focus-visible { outline-color: #f5d98d; outline-offset: 2px; }
+.island-title { text-align: center; margin: .35rem 0 .85rem; }
+.island-title p { margin: 0; color: #d8bd8c; letter-spacing: .14em; text-transform: uppercase; font-size: .72rem; }
+.island-title h1 { max-width: none; margin: .3rem 0; font-size: clamp(2.3rem, 6vw, 4rem); }
+.island-stage { max-width: 66rem; margin: 0 auto; overflow: hidden; background: var(--lake-bottom); border-block: 1px solid #e8dbab56; }
+.island-art { width: 100%; max-height: 63svh; display: block; cursor: crosshair; }
+.isl-sky { stop-color: var(--lake-top); }
+.isl-water { stop-color: var(--lake-bottom); }
+.island-hills { fill: var(--hills); }
+.isl-sky, .isl-water, .island-hills { transition: stop-color .65s, fill .65s; }
+.island-marker { cursor: pointer; }
+.island-marker circle { fill: #172d35; stroke: #ecd6a5; stroke-width: 2px; }
+.island-marker text { fill: #fff0cc; font-size: 19px; pointer-events: none; }
+.island-marker:hover circle, .island-marker[data-active="true"] circle { fill: #8b5743; stroke: #fff4c5; }
+.island-controls { max-width: 66rem; padding: .75rem .7rem 0; margin: auto; text-align: center; }
+.island-stops, .island-response { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; }
+.island-response { margin-top: .6rem; }
+.island-controls p { margin: .5rem 0 0; color: #e1d2b5; font-size: .85rem; }
+.island-walker { transition: transform .75s ease-in-out; pointer-events: none; }
+.island-canopy, .island-reed { transform-box: fill-box; transform-origin: bottom center; animation: isle-sway 5s ease-in-out infinite alternate; }
+.island-canopy.gust { animation: isle-sway .38s ease-in-out 5 alternate; }
+.island-glint { animation: isle-glint 4.5s ease-in-out infinite alternate; }
+.island-fish { animation: isle-fish 8s ease-in-out infinite alternate; }
+.island-fish.shoal { animation: isle-feed 3s ease-in-out both; }
+.island-falling { opacity: 0; animation: isle-fall 2.1s ease-out both; }
+.island-flower { transform-box: fill-box; transform-origin: bottom center; scale: .33 .64; transition: scale .55s; }
+.island-flower.open { scale: 1; }
+.island-flock { animation: isle-flight 3.5s ease-out both; }
+.island-bell { transform-origin: 0 -42px; animation: isle-sway .24s ease-in-out 8 alternate; }
+.island-flame, .island-mist { animation: isle-glint 5s ease-in-out infinite alternate; }
+@keyframes isle-sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+@keyframes isle-glint { from { opacity: .12; } to { opacity: .55; } }
+@keyframes isle-fish { to { translate: 40px 11px; } }
+@keyframes isle-feed { 45%, 80% { translate: 86px -16px; } }
+@keyframes isle-fall { 15% { opacity: .9; } to { translate: 69px 170px; opacity: 0; } }
+@keyframes isle-flight { 10% { opacity: 1; } to { translate: -285px -180px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .island-art *, .island-art { animation: none !important; transition: none !important; }
+}

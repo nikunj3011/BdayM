@@ -1,0 +1,103 @@
+.isle {
+  position: relative;
+  isolation: isolate;
+  height: 100dvh;
+  min-height: 400px;
+  padding: 0;
+  overflow: hidden;
+  color: #fff8e9;
+  background: #223c46;
+  user-select: none;
+}
+.isle canvas, .isle::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.isle canvas { cursor: grab; touch-action: none; }
+.isle canvas:active { cursor: grabbing; }
+.isle::after {
+  content: '';
+  pointer-events: none;
+  background: linear-gradient(transparent 74%,#101338bf);
+}
+.isle[data-night=true]::after { background: linear-gradient(transparent 72%,#080e32cd); }
+.isle .isle-chapter { text-shadow: 0 1px 3px #241035de,0 2px 12px #29134c95; }
+.isle .isle-chapter p { text-shadow: 0 1px 3px #1d092fee,0 0 6px #1d092fcc; }
+.isle[data-season=Autumn][data-night=false] .isle-chapter p { text-shadow: inherit; }
+.isle[data-season=Autumn][data-night=false] .isle-chapter {
+  color: #552610;
+  text-shadow: 0 1px 7px #fff4c4;
+}
+.isle header,.isle footer,.isle-chapter,.isle-pad { position: absolute; z-index: 1; }
+.isle header {
+  display: flex; align-items: center; gap: .6rem;
+  inset: max(1rem, env(safe-area-inset-top)) 3% auto;
+}
+.isle header a:nth-child(2) { margin-right: auto; }
+.isle a, .isle button {
+  font: 550 .86rem/1.2 system-ui,sans-serif;
+  padding: .68rem 1rem;
+  color: inherit;
+  border-radius: 2rem;
+  text-decoration: none;
+  border: 1px solid #fff6da46;
+  background: #1927369e;
+  backdrop-filter: blur(9px);
+  touch-action: manipulation;
+}
+.isle :is(button,a):hover, .isle button[data-selected=true] { background: #394153; border-color: #ffe4ac; }
+.isle :focus-visible { outline-color: white; outline-offset: 2px; }
+.isle-chapter, .isle footer { inset-inline: 0; text-align: center; pointer-events: none; text-shadow: 0 2px 9px #121624b0; }
+.isle-chapter { top: 5.5%; padding: 0 1rem; animation: isle-title .65s ease-out; }
+.isle-chapter h1 { max-width: none; font-size: clamp(2rem,4.6vw,4.1rem); margin: .35rem auto .45rem; }
+.isle-chapter p, .isle footer p { margin: 0; line-height: 1.38; font-size: .92rem; }
+.isle-chapter p:first-child { text-transform: uppercase; letter-spacing: .22em; font-size: .67rem; }
+.isle footer { bottom: max(1rem,env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: .62rem; }
+.isle footer p { font-size: .81rem; padding-inline: .75rem; }
+.isle nav { display: flex; justify-content: center; align-items: center; gap: .3rem; pointer-events: auto; }
+.isle-actions button { background: #152131bf; font-size: .81rem; padding: .55rem .75rem; }
+.isle-seasons { border-radius: 2rem; background: #132030d9; padding: .25rem; border: 1px solid #fff2d348; }
+.isle-seasons button { background: transparent; border: 0; backdrop-filter: none; }
+.isle-seasons button[aria-pressed=true] { background: #ffe5ab; color: #2d2730; }
+.isle-seasons button[aria-label] { font-size: 1.5rem; padding: .18rem .8rem .35rem; }
+.isle-pad { bottom: 1.5rem; left: 3%; display: flex; gap: .3rem; }
+.isle-pad button { padding: .7rem; font-size: 1.1rem; }
+.isle-warning { color: #fff4de; background: #142e36; text-align: center; padding: .6rem; }
+@keyframes isle-title { from { opacity: 0; transform: translateY(-.4rem); } }
+@media (max-width: 940px) {
+  .isle-chapter { top: max(4.6rem,10%); }
+  .isle header { gap: .26rem; }
+  .isle a,.isle button { font-size: .76rem; padding: .65rem .69rem; }
+  .isle-pad { bottom: max(25%,12rem); }
+  .isle .isle-actions { display: grid; grid-template-columns: repeat(5,auto); width: min(97%,26rem); }
+  .isle-actions button { padding-inline: .48rem; }
+  .isle-chapter p { max-width: 30rem; margin: auto; }
+}
+@media (max-width: 530px) {
+  .isle a,.isle button { font-size: .72rem; padding: .65rem .5rem; }
+  .isle header { justify-content: center; inset-inline: .25rem; flex-wrap: wrap; }
+  .isle header a:nth-child(2) { margin-right: 0; }
+  .isle-chapter { top: max(3.8rem,9%); }
+  .isle-chapter p { font-size: .84rem; }
+  .isle footer { gap: .45rem; }
+  .isle footer p { font-size: .74rem; }
+  .isle-pad { bottom: max(27%,12rem); }
+  .isle-pad button { font-size: 1rem; padding: .6rem; }
+  .isle-seasons { gap: 0; }
+  .isle-seasons button[aria-label] { padding-inline: .55rem; }
+  .isle .isle-actions { gap: .22rem; }
+  .isle-actions button { padding-inline: clamp(.13rem,1.2vw,.45rem); font-size: clamp(.63rem,3vw,.74rem); }
+}
+@media (orientation:portrait) {
+  .isle[data-night=false] .isle-chapter { color: #241545; text-shadow: 0 1px 5px #fff9eeba; }
+  .isle[data-night=false] .isle-chapter p { text-shadow: inherit; }
+  .isle-chapter { top: max(3.8rem,9%); }
+}
+@media (max-height: 570px) and (orientation:landscape) {
+  .isle-chapter { top: 1rem; }
+  .isle-chapter h1 { font-size: 1.7rem; }
+  .isle-chapter p:last-child,.isle footer p { display: none; }
+  .isle footer { bottom: .45rem; gap: .25rem; }
+  .isle footer button { padding: .43rem .63rem; font-size: .74rem; }
+  .isle .isle-actions { display: flex; flex-wrap: wrap; width: 99%; }
+  .isle .isle-actions button { padding-inline: .4rem; }
+  .isle-pad { bottom: 30%; }
+}
+@media (prefers-reduced-motion: reduce) { .isle-chapter { animation: none; } }
