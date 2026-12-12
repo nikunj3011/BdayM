@@ -1,5 +1,5 @@
 export const birthday = {
-  recipient: 'Mum',
+  recipient: ' Mummmy',
   sender: 'Nikunj',
   letter: [
     'Thank you for all the little ways you make me feel loved. I notice them more than I say.',
@@ -7,7 +7,7 @@ export const birthday = {
   ],
   voice: {
     file: '',
-    words: 'Happy birthday, Mum. I love you. I hope this little gift makes you smile, and I hope we get to make a lot more memories together this year.',
+    words: 'Happy birthday,  Mummmy. I love you. I hope this little gift makes you smile, and I hope we get to make a lot more memories together this year.',
   },
   photos: [
     { era: 'Then', file: '', alt: '', caption: 'A photo from when I was little' },

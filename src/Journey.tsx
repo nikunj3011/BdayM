@@ -220,7 +220,7 @@ export function Journey() {
           <button type="button" onClick={toggleSound}>{sound ? 'Mute soundtrack' : 'Play soundtrack'}</button>
         </header>
         <div className="journey-copy">
-          <p>The story of Mum</p>
+          <p>The story of  Mummmy</p>
           <h1 aria-live="polite">{scenes[scene].name}</h1>
           <p>{scenes[scene].caption}</p>
         </div>

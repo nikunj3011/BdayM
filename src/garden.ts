@@ -19,7 +19,7 @@ export const landmarks = [
   { name: 'Walkway', action: 'Walk among the lotus leaves', walk: 1, message: 'Follow the wooden path through the lotus garden.' },
   { name: 'Petal', action: 'Fold the giant petal away', walk: 0, message: 'A lotus petal curls around the garden.' },
   { name: 'Kite', action: 'Send the kite soaring', walk: 0, message: 'The kite catches a gust and swoops over the lake.' },
-  { name: 'Firecrackers', action: 'Start the birthday fireworks', walk: 0, message: 'Happy birthday, Mum!' },
+  { name: 'Firecrackers', action: 'Start the birthday fireworks', walk: 0, message: 'Happy birthday,  Mummmy!' },
 ]
 
 export function buildGarden(index: number) {

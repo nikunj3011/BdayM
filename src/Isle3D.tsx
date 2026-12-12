@@ -89,15 +89,15 @@ export default function Isle3D() {
   if(selected===6) status = 'Tap a plank to walk there, or choose a garden landmark to return.'
   if(selected===1 && chapter===0) status = 'The wind chimes sway among the blossoms.'
   return <main className="isle" data-night={night} data-season={seasons[chapter].name}>
-    <canvas ref={canvas} aria-label={'Willowlight Isle. '+chapterLabels[chapter]+'. Drag to orbit, pinch or scroll to zoom.'}/>
+    <canvas ref={canvas} aria-label={''+chapterLabels[chapter]+'. Drag to orbit, pinch or scroll to zoom.'}/>
     <header>
       <a href="#">← Birthday gift</a>
-      <a href="#journey">Mum’s story</a>
+      <a href="#journey"> Mummmy’s story</a>
       <button onClick={()=>world.current?.reset()}>Reset view</button>
       <button onClick={()=>{world.current?.light(!night);setNight(!night)}}>{night ? '☀ Day' : '☾ Night'}</button>
     </header>
     <section className="isle-chapter" key={chapter} aria-live="polite">
-      <p>Willowlight Isle · {seasons[chapter].name}</p>
+      <p> {seasons[chapter].name}</p>
       <h1>{scenes[chapter].name}</h1>
       <p>{scenes[chapter].caption}</p>
     </section>

@@ -69,7 +69,7 @@ function App() {
           {opened ? 'Back to the letter' : 'Open your gift'} <span aria-hidden="true">↓</span>
         </button>
         <a className="journey-link" href="#journey">Take a walk through the seasons ↗</a>
-        <a className="journey-link" href="#island">Explore Willowlight Isle in 3D ↗</a>
+        <a className="journey-link" href="#island">Explore  in 3D ↗</a>
       </section>
       <div id="gift" hidden={!opened}>
         {opened && <>
@@ -118,7 +118,7 @@ function Site() {
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
-  if (page === '#island') return <Suspense fallback={<p role="status">Opening Willowlight Isle…</p>}><Isle3D /></Suspense>
+  if (page === '#island') return <Suspense fallback={<p role="status">Opening </p>}><Isle3D /></Suspense>
   return page === '#journey' ? <Journey /> : <App />
 }
 

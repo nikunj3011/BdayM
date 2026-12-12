@@ -147,7 +147,7 @@ export function PhotoMixer() {
     <section className="photo-mixer" aria-labelledby="mixer-heading">
       <header className="mixer-header">
         <div>
-          <h2 id="mixer-heading">Make Mum a Song</h2>
+          <h2 id="mixer-heading">Make  Mummmy a Song</h2>
           <p>Mix the guitar, sitar, and piano. Add a photo to hear the tune hidden in its pixels.</p>
         </div>
         <button disabled={!tracks.length} onClick={togglePlayback}>{playing ? 'Stop mix' : 'Play mix'}</button>

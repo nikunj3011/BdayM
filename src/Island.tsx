@@ -87,10 +87,10 @@ export function Island() {
 
   return <main className="island-page" data-night={night}>
     <header className="island-header">
-      <nav aria-label="Birthday pages"><a href="#">Birthday gift</a><a href="#journey">Mum’s story</a></nav>
+      <nav aria-label="Birthday pages"><a href="#">Birthday gift</a><a href="#journey"> Mummmy’s story</a></nav>
       <button onClick={() => setNight(!night)}>{night ? '☀ Switch to day' : '☾ Switch to night'}</button>
     </header>
-    <div className="island-title"><p>A lakeside garden</p><h1>Willowlight Isle</h1></div>
+    <div className="island-title"><p>A lakeside garden</p><h1></h1></div>
     <div className="island-stage" tabIndex={0} aria-label="Island path. Use left and right arrow keys to walk."
       onKeyDown={event => {
         if (event.target !== event.currentTarget) return
