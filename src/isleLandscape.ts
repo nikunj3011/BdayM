@@ -42,10 +42,15 @@ export function driftingLeaves(ginkgo:boolean,rand:()=>number) {
     wind += delta*gust*1.81
     seeds.forEach(({x,y,z,s,phase},i)=>{
       const t = time*(.72+s*2)+phase
-      const h = 7-(y+t*.48+wind*.52)%7
+      const h = 7-(y+t*.48+wind*.52)%10
       transform.position.set((x+8+t*.27+wind)%16-8+Math.sin(t*1.78)*.38,h,z+Math.cos(t)*.53)
       transform.rotation.set(.92*Math.cos(t),.84*Math.sin(t*2),t*1.6)
-      transform.scale.setScalar(s*Math.min(1,h,7-h))
+      if(h<=.03){
+        transform.position.y=.026
+        transform.position.x-=h*.37
+        transform.rotation.set(-Math.PI/2,0,t*.34)
+      }
+      transform.scale.setScalar(s*Math.min(1,3+h,7-h))
       transform.updateMatrix()
       leaves.setMatrixAt(i,transform.matrix)
     })
@@ -120,22 +125,27 @@ export function mountains(mist:T.Color) {
   const layers = new T.Group()
   const material = new T.ShaderMaterial({
     side:T.DoubleSide, vertexColors:true,
-    uniforms:{mist:{value:mist}, stone:{value:new T.Color()}, sun:{value:new T.Vector3()}, forward:{value:new T.Vector2()}},
+    uniforms:{clock:{value:0},mist:{value:mist}, stone:{value:new T.Color()}, sun:{value:new T.Vector3()}, forward:{value:new T.Vector2()}, night:{value:false}, portrait:{value:0}},
     vertexShader:`
       varying vec3 vPos;
       varying vec3 vColor;
       uniform vec2 forward;
+      uniform float portrait;
       void main(){
         vPos = position;
         vColor = color;
+        // Bring the snow line into the narrower portrait field of view.
+        if(color.b>1.5 && position.z < -24.) vPos.x+=portrait*15.;
         // Keep the near side of the ring below the lake as the camera orbits.
-        vPos.y = mix(-1.,position.y,smoothstep(8.,15.,dot(position.xz,forward)));
+        vPos.y = mix(-1.,position.y,smoothstep(8.,15.,dot(vPos.xz,forward)));
         gl_Position = projectionMatrix * modelViewMatrix * vec4(vPos,1.);
       }`,
     fragmentShader:`
       varying vec3 vPos;
       varying vec3 vColor;
       uniform vec3 mist, stone, sun;
+      uniform float clock;
+      uniform bool night;
       void main(){
         vec3 n = normalize(cross(dFdx(vPos),dFdy(vPos)));
         float light = max(dot(n,sun),0.);
@@ -143,8 +153,24 @@ export function mountains(mist:T.Color) {
         float haze = vColor.r * mix(.65,1.,altitude);
         vec3 tint = stone*(.7+.53*light+.21*vColor.g);
         tint *= 1.-.29*vColor.b;
-        vec3 air = mix(mist,vec3(.25,.43,.54),.32*altitude);
-        gl_FragColor = vec4(mix(air,tint,haze),1.);
+        vec3 air = mix(mist,night ? vec3(.04,.08,.16) : vec3(.25,.43,.54),.32*altitude);
+        if(vColor.b>1.5){
+          float snow=smoothstep(.24,.6,n.y+.17*sin(vPos.x*1.8)+.07*(vPos.y-10.));
+          float east=smoothstep(-.34,.6,n.x+.32*n.y);
+          vec3 ice=mix(vec3(.34,.53,.72),vec3(1.,.93,.77),east);
+          tint=mix(vec3(.066,.116,.19)*(.61+east),ice,snow);
+          if(night) tint*=vec3(.13,.21,.37);
+          haze=.82*smoothstep(2.,11.,vPos.y);
+        }
+        float clouds=sin(vPos.x*.29+clock*.21)+sin(vPos.z*.42+clock*.16+sin(.48*vPos.x));
+        tint*=1.-.21*smoothstep(-.3,1.1,clouds);
+        float fog=0.;
+        for(int i=0;i<7;i++){
+          vec3 p=mix(vPos,cameraPosition,float(i)*.028);
+          float density=sin(p.x*.4-clock*.22+sin(p.z*.37))+sin(p.z*.75+clock*.14);
+          fog+=exp(-abs(p.y-1.8-density*.53)*.86)*(.066+.027*density);
+        }
+        gl_FragColor = vec4(mix(mix(air,tint,haze),mist,fog),1.);
         #include <colorspace_fragment>
       }`,
   })
@@ -180,6 +206,20 @@ export function mountains(mist:T.Color) {
         points.push(x+w*side*Math.cos(a),y+(side ? -.12 : h),z+w*side*Math.sin(a))
         colours.push(.98-.19*layer,1,1)
       }
+    }
+  }
+  // Jagged ridges radiate out from each summit. The face slope controls snow cover.
+  for(const [x,z,height,width] of [[-41,-36,12,16],[-26,-45,15.3,19],[-12,-48,11.4,14],[36,-36,12,15],[54,-18,14,17],[-22,43,15,18],[32,39,13,18]]){
+    function vertex(i:number,j:number){
+      const a=i*Math.PI/24, f=j/14
+      const r=width*f*(.84+.16*Math.cos(5*a)+.11*Math.sin(12*a)+.052*Math.sin(19*a+f*6))
+      const y=height*(1-f)+Math.sin(a*8+f*12)*f*.72+Math.sin(a*17+f*23)*Math.min(f*4,1)*.34
+      points.push(x+Math.cos(a)*r+f*2,y,z+Math.sin(a)*r)
+      colours.push(1,1,2)
+    }
+    for(let j=0;j<14;j++) for(let i=0;i<48;i++){
+      vertex(i,j); vertex(i+1,j); vertex(i,j+1)
+      vertex(i+1,j); vertex(i+1,j+1); vertex(i,j+1)
     }
   }
   const geometry = new T.BufferGeometry()

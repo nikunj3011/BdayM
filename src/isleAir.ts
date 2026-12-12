@@ -53,7 +53,7 @@ function petalGeometry() {
 export function createAir(){
   const group = new T.Group()
   const uniforms = {
-    time:{value:0}, night:{value:false}, opening:{value:0}, narrow:{value:0},
+    time:{value:0}, night:{value:false}, opening:{value:1}, narrow:{value:0},
     tint:{value:new T.Color()}, mist:{value:new T.Color()},
   }
   const petal = new T.Mesh(petalGeometry(),new T.ShaderMaterial({
@@ -70,7 +70,7 @@ export function createAir(){
         world.x*=1.-narrow*(.37+.12*endFold);
         world.y+=narrow*endFold*1.06;
         world.z+=narrow*smoothstep(.7,1.,uv.x)*1.9;
-        world.y=(world.y+.43)*opening-.43;
+        world.y=(world.y+.43)*opening*.73-.43;
         world.x+=.15*sin(uv.x*9.+time*.65)*max(0.,world.y)*.22;
         world.y+=.085*sin(uv.x*21.+time*.77)*abs(uv.y-.5)*2.;
         gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
@@ -95,7 +95,7 @@ export function createAir(){
         // Fade the near wall when orbiting around the back of the flower.
         float nearSide=smoothstep(.55,.98,dot(normalize(world.xz),normalize(cameraPosition.xz)));
         opacity*=1.-nearSide*.78*smoothstep(.52,1.6,world.y);
-        gl_FragColor=vec4(silk,min(.94,opacity)*opening*smoothstep(-.04,.18,world.y));
+        gl_FragColor=vec4(silk,min(.72,opacity*.76)*opening*smoothstep(-.04,.18,world.y));
         #include <colorspace_fragment>
       }`,
   }))
@@ -123,18 +123,18 @@ export function createAir(){
       varying vec2 coords;
       void main(){
         float n=billow(coords*vec2(4.5,1.85)+vec2(seed-time*.127,seed+time*.034));
-        float alpha=smoothstep(.24,.76,n)*(1.-smoothstep(.0,.51,length(coords-.5)));
+        float alpha=(seed < -2. && seed > -6. ? .54 : 1.)*smoothstep(.24,.76,n)*(1.-smoothstep(.0,.51,length(coords-.5)));
         gl_FragColor=vec4(mist,.65*alpha);
         #include <colorspace_fragment>
       }`,
-  }),19)
+  }),25)
   mist.frustumCulled=false
   for(let i=0;i<mist.count;i++){
     const a=i*2.4
-    const close=i>=15
-    const x=close ? (i%2 ? -5.04 : 5.64) : 10.3*Math.cos(a)
-    const z=close ? (i<17 ? 4.65 : -.47) : 8*Math.sin(a)-1.8
-    mist.setMatrixAt(i,new T.Matrix4().makeScale(close ? 5.42 : 6+i%4,z>0 ? 1.16 : 2.1,1).setPosition(x,.32+.16*Math.cos(i),z))
+    const close=i>=15 && i<19
+    const x=i>=19 ? (i-21.5)*3.53 : close ? (i%2 ? -5.04 : 5.64) : 10.3*Math.cos(a)
+    const z=i>=19 ? 5.75+1.9*Math.cos(i*4) : close ? (i<17 ? 4.65 : -.47) : 8*Math.sin(a)-1.8
+    mist.setMatrixAt(i,new T.Matrix4().makeScale(close ? 5.42 : 6+i%4,i>=19 ? .62 : z>0 ? 1.16 : 2.1,1).setPosition(x,.32+.16*Math.cos(i),z))
   }
   mist.renderOrder=2
   group.add(mist)

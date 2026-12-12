@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   height: 100dvh;
-  min-height: 400px;
+  min-height: 320px;
   padding: 0;
   overflow: hidden;
   color: #fff8e9;
@@ -27,10 +27,11 @@
 }
 .isle header,.isle footer,.isle-chapter,.isle-pad { position: absolute; z-index: 1; }
 .isle header {
-  display: flex; align-items: center; gap: .6rem;
+  display: flex; align-items: center; gap: .6rem; pointer-events:none;
   inset: max(1rem, env(safe-area-inset-top)) 3% auto;
 }
-.isle header a:nth-child(2) { margin-right: auto; }
+.isle header button { pointer-events:auto; }
+.isle header button:first-child { margin-right: auto; }
 .isle a, .isle button {
   font: 550 .86rem/1.2 system-ui,sans-serif;
   padding: .68rem 1rem;
@@ -61,19 +62,24 @@
 .isle-pad button { padding: .7rem; font-size: 1.1rem; }
 .isle-warning { color: #fff4de; background: #142e36; text-align: center; padding: .6rem; }
 @keyframes isle-title { from { opacity: 0; transform: translateY(-.4rem); } }
-@media (max-width: 940px) {
+.isle-more { display: none; }
+@media (max-width: 1350px) {
   .isle-chapter { top: max(4.6rem,10%); }
   .isle header { gap: .26rem; }
   .isle a,.isle button { font-size: .76rem; padding: .65rem .69rem; }
   .isle-pad { bottom: max(25%,12rem); }
-  .isle .isle-actions { display: grid; grid-template-columns: repeat(5,auto); width: min(97%,26rem); }
+  .isle .isle-actions { display: grid; grid-template-columns: repeat(4,auto); width: min(97%,26rem); }
   .isle-actions button { padding-inline: .48rem; }
+  .isle-actions[data-more=false] button:nth-child(-n+10) { display:none; }
+  .isle-actions[data-more=true] button:nth-child(9),.isle-actions[data-more=true] button:nth-child(10) { grid-column:span 2; }
+  .isle-more { display: block; }
+  .isle footer:has([data-more=true]) + .isle-pad { bottom: max(32%,17rem); }
   .isle-chapter p { max-width: 30rem; margin: auto; }
 }
 @media (max-width: 530px) {
   .isle a,.isle button { font-size: .72rem; padding: .65rem .5rem; }
   .isle header { justify-content: center; inset-inline: .25rem; flex-wrap: wrap; }
-  .isle header a:nth-child(2) { margin-right: 0; }
+  .isle header button:first-child { margin-right: 0; }
   .isle-chapter { top: max(3.8rem,9%); }
   .isle-chapter p { font-size: .84rem; }
   .isle footer { gap: .45rem; }
@@ -99,5 +105,38 @@
   .isle .isle-actions { display: flex; flex-wrap: wrap; width: 99%; }
   .isle .isle-actions button { padding-inline: .4rem; }
   .isle-pad { bottom: 30%; }
+  .isle footer:has([data-more=true]) + .isle-pad { bottom: 43%; }
 }
-@media (prefers-reduced-motion: reduce) { .isle-chapter { animation: none; } }
+
+.isle header { z-index:5 }
+.isle-settings { pointer-events:auto; position:relative; font:500 .85rem system-ui; }
+.isle-settings summary { list-style:none; cursor:pointer; padding:.68rem 1rem; background:#142638bf; border:1px solid #fff5; border-radius:2rem }
+.isle-settings div { position:absolute; right:0; top:115%; width:min(85vw,18rem); color:ivory; padding:1rem; background:#132838f5; border-radius:1rem; display:grid; gap:.9rem; max-height:73dvh; overflow:auto }
+.isle-settings select,.isle-settings input { display:block; margin-top:.45rem; width:100%; padding:.45rem; border-radius:.55rem; background:#29475b; color:ivory; border:1px solid #fff3 }
+.isle-settings div button { background:#ffe5ab; color:#2d2730; margin:0 }
+.birthday-stars { position:absolute; width:min(17vw,14rem); left:10%; top:12%; filter:drop-shadow(0 0 4px #ffd180); pointer-events:none; animation:reveal 2s both; }
+.isle-finale { position:absolute; inset:0; z-index:3; display:grid; place-items:center; pointer-events:none; overflow:hidden }
+.isle-finale button { position:absolute; right:1rem; bottom:1rem; pointer-events:auto; z-index:3 }
+.isle-finale .birthday-stars { left:50%; transform:translateX(-50%); top:5%; width:min(39vw,14rem) }
+.memory-bubbles img { position:absolute; width:clamp(76px,15vw,28vh); aspect-ratio:1; object-fit:cover; border-radius:50%; border:2px solid #ffefcbcc; box-shadow:0 0 26px #ffe6a880; animation:bubble 7s ease-in-out both }
+.isle-letter { padding:1.75rem; text-align:center; font:italic clamp(1.08rem,2.4vw,2rem)/1.6 "Segoe Print","Bradley Hand",Georgia,cursive; background:radial-gradient(ellipse,#031127ef 15%,#05172ca8 55%,transparent 73%); text-shadow:0 2px 6px #000; animation:reveal 2s both }
+.isle-letter strong { display:block; color:#ffdc8f; margin:.6em auto; font-size:1.3em }
+@keyframes reveal { from {opacity:0} to {opacity:1} }
+@keyframes bubble { 0% {transform:translateY(16vh) scale(.35);opacity:0} 18%,78% {opacity:1} 100% {transform:translateY(-26vh) scale(1.15);opacity:0} }
+@media(max-width:740px){
+ .isle-settings summary {font-size:.72rem;padding:.64rem .46rem}
+ .isle-settings div {position:fixed;top:4rem;left:50%;transform:translateX(-50%)}
+ .birthday-stars { top:24%; left:36%; width:28% }
+ .isle .isle-pad { bottom: max(26%,12rem) }
+ .isle footer:has([data-more=true])+.isle-pad {bottom:19rem}
+}
+@media(max-height:540px){
+ .isle .isle-pad {bottom:36%}
+ .isle footer:has([data-more=true])+.isle-pad {bottom:45%}
+ .isle-chapter {top:3.6rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .isle-chapter,.isle-letter,.birthday-stars { animation:none }
+ .memory-bubbles img { animation-duration:2s;animation-name:reveal }
+ .isle-finale:has(.isle-letter) .memory-bubbles {display:none}
+}

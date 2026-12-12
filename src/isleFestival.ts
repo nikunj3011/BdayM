@@ -58,14 +58,14 @@ function makeKite() {
     mesh.setMatrixAt(i,transform.matrix)
     a.copy(b)
   }
-  function update(t:number,age:number,aspect:number,reduced:boolean) {
+  function update(t:number,age:number,aspect:number,reduced:boolean,wind:number) {
     const u=T.MathUtils.clamp(age/6,0,1)
     const gust=Math.sin(Math.PI*u)**2
     const narrow=1-T.MathUtils.smoothstep(aspect,.75,1.48)
     frame.position.set(-7.63+3.85*narrow+.53*Math.sin(t*.68)+1.61*gust,
       5.44+narrow*1.08+.32*Math.sin(t*.9)+gust*Math.sin(u*7-1)*1.25,
       -1.88+.72*Math.cos(t*.7)-2*gust)
-    frame.rotation.set(.25+.16*Math.cos(t*1.3),.16+.37*Math.sin(t*.86),.33+.16*Math.sin(t*1.1)-.89*gust)
+    frame.rotation.set(.25+.16*Math.cos(t*1.3),.16+.37*Math.sin(t*.86),.33+.16*Math.sin(t*1.1)-.89*gust+.24*wind)
     frame.scale.setScalar(reduced && age<3 ? 1.16 : 1)
     a.set(-4.27,.74,.44)
     for(let i=0;i<count;i++){
@@ -183,8 +183,8 @@ export function createFestival(){
   const glimmer=new T.PointLight('#ff9d43',0,3.4)
   glimmer.position.set(-.48,2.52,-.1)
   group.add(kite.root,sparks,glimmer)
-  function update(t:number,kiteAge:number,age:number,aspect:number,height:number,reduced:boolean){
-    kite.update(t,kiteAge,aspect,reduced)
+  function update(t:number,kiteAge:number,age:number,aspect:number,height:number,reduced:boolean,wind:number){
+    kite.update(t,kiteAge,aspect,reduced,wind)
     sparks.visible=age>=0 && age<(reduced ? 2.8 : 6.8)
     uniforms.time.value=age
     uniforms.height.value=height

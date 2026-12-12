@@ -2,6 +2,8 @@ import * as T from 'three'
 import { lotusLeaf, planks, walkway, driftingLeaves } from './isleLandscape'
 import { chapters } from './story'
 
+const SHOW_TEMPLE_FLAG = false
+
 export const seasons = [
   { name: 'Spring', fog: '#bcdad9', water: '#236d71', sun: '#fff0cf', grass: '#85ac56', leaves: ['#bd6371','#ea909b','#ffc0bf','#fff0e4'], drift: '#ffa9ae' },
   { name: 'Autumn', fog: '#edd4a7', water: '#356968', sun: '#ffdd9d', grass: '#adb05a', leaves: ['#b94c16','#e88a12','#ffbc24','#ffe476'], drift: '#ffc940' },
@@ -10,16 +12,23 @@ export const seasons = [
 ]
 
 export const landmarks = [
-  { name: 'Pavilion', action: 'Ring the bell', walk: 1, message: 'The bell rings over the lake.' },
+  { name: 'Temple', action: 'Ring the bell', walk: 1, message: 'The bell rings over the lake.' },
   { name: 'Tree', action: 'Stir the branches', walk: -2.4, message: 'A breeze rustles through the branches.' },
   { name: 'Koi', action: 'Feed the koi and send them skyward', walk: -3.1, message: 'The koi gather at the shore and swim into the sky.' },
   { name: 'Lotus', action: 'Open the flowers', walk: .2, message: 'The lotus flowers unfold.' },
-  { name: 'Lantern', action: 'Light the lamp and release sky lanterns', walk: 2.6, message: 'Butterflies gather as the lanterns rise.' },
+  { name: 'Lantern', action: 'Release more sky lanterns', walk: 2.6, message: 'Butterflies gather as the lanterns rise.' },
   { name: 'Birds', action: 'Call the birds', walk: 3.2, message: 'A flock rises from the reeds.' },
   { name: 'Walkway', action: 'Walk among the lotus leaves', walk: 1, message: 'Follow the wooden path through the lotus garden.' },
   { name: 'Petal', action: 'Fold the giant petal away', walk: 0, message: 'A lotus petal curls around the garden.' },
   { name: 'Kite', action: 'Send the kite soaring', walk: 0, message: 'The kite catches a gust and swoops over the lake.' },
-  { name: 'Firecrackers', action: 'Start the birthday fireworks', walk: 0, message: 'Happy birthday,  Mummmy!' },
+  { name: 'Firecrackers', action: 'Start the birthday fireworks', walk: 0, message: 'Happy birthday, Mummy!' },
+  { name: 'Cake', action: 'Make a wish', walk: -1.62, message: 'Make a wish, Mummy!' },
+  { name: 'Boat', action: 'Ride the paper boat', walk: -2.25, message: 'Use the arrows to steer. Tap Return to come ashore.' },
+  { name: 'Jump', action: 'Walk to the spring pad', walk: 1.94, message: 'A little leap from the lotus pad!' },
+  {name:'Well',action:'Drop a coin',walk:-3.2,message:'A wish for you…'},
+  {name:'Bouquet',action:'Pick a flower',walk:-.55,message:'A flower for Mummy.'},
+  {name:'Peacock',action:'Meet the peacock',walk:3.1,message:'A fan of emerald feathers.'},
+  {name:'Diyas',action:'Light the floating lamps',walk:1,message:'A light for every wish.'},
 ]
 
 export function buildGarden(index: number) {
@@ -162,6 +171,7 @@ export function buildGarden(index: number) {
     part('rock', i%2 ? stone : '#787a71', x, .78, z, .56, .68+rand()*.25, .62, 0, a)
     part('rock', season.grass, x, 1.29, z, .44, .24, .48)
   }
+  const terrain=assemble(root)
   for (let i = 0; i < 1250; i++) {
     const a = rand()*Math.PI*2
     const r = Math.sqrt(rand())
@@ -175,9 +185,9 @@ export function buildGarden(index: number) {
       part('rock', index === 1 ? '#ffc839' : i%3 ? season.drift : '#fff6cf', x,.54+h*1.5,z,.065,.05,.063)
     }
   }
-  assemble(root)
+  const meadow=assemble(root,14)
 
-  // A six-sided pavilion with a flared tiled roof and gold ribs.
+  // Open temple porch with a stepped shikhara and a brass bell.
   part('pole', stone, 1, .92,-1.25,1.65,1.05,1.58)
   part('pole', cream,1,1.48,-1.25,1.61,.14,1.55)
   for (let i = 0; i < 6; i++) {
@@ -209,9 +219,35 @@ export function buildGarden(index: number) {
       if (j === 7) branch(tile(a,outer),tile(b,outer),.049,'#c79756')
     }
   }
-  part('cone','#c99750',1,4.47,-1.25,.12,.44,.12)
-  part('ball','#ffdf8a',1,4.67,-1.25,.085,.085,.085)
+  const gold='#ffbf54', sandstone='#ffddab'
+  for(const side of [-1,1]){
+    const x=1+side*.645
+    part('pole',sandstone,x,2.35,-.13,.117,1.56,.117)
+    for(const y of [1.68,1.84,2.78,2.96]) part('pole',gold,x,y,-.13,.164,.084,.164)
+    for(let j=0;j<7;j++){
+      const a=j*Math.PI/14
+      part('ball',sandstone,1+side*.61*Math.cos(a),2.65+.44*Math.sin(a),-.105,.093,.106,.1)
+    }
+    part('box','#ad4322',1+side*.59,2.3,-1.84,.58,1.48,.55)
+    part('pole',gold,1+side*.84,2.3,-1.52,.058,1.47,.058)
+  }
+  part('box','#803124',1,2.33,-2.02,1.61,1.53,.29)
+  for(let j=0;j<6;j++){
+    const y=3.6+j*.225, r=.86-j*.111
+    part('pole',j%2 ? '#c25728' : '#ae4221',1,y,-1.25,r,.24,r)
+    part('pole',gold,1,y+.11,-1.25,r+.043,.044,r+.043)
+    for(let k=0;k<10;k++){
+      const a=k*Math.PI/5
+      part('blade',sandstone,1+r*Math.sin(a),y,-1.25+r*Math.cos(a),.088,.134,.075,0,a)
+    }
+  }
+  part('ball',gold,1,4.96,-1.25,.22,.13,.22)
+  part('cone',gold,1,5.13,-1.25,.127,.32,.127)
   const pavilion = assemble(root,0)
+  part('pole',gold,1,5.49,-1.25,.018,.65,.018)
+  for(let i=0;i<16;i++) part('box',i<2 ? gold : '#ff571e',1+.045*i,5.64-i*.003,-1.25+.051*Math.sin(i*.41),.054,.31-.018*i,.021)
+  const flag = assemble(pavilion)
+  flag.visible = SHOW_TEMPLE_FLAG
   contact(root,1,.544,-1.25,2.65,2.08)
   const lanternPaper = new T.MeshStandardMaterial({color:'#ffd597',flatShading:true})
   const halos = [-1,1].map(side=>{
@@ -238,6 +274,7 @@ export function buildGarden(index: number) {
   part('pole','#b47a31',0,-.12,0,.018,.24,.018)
   part('cone','#f1bc58',0,-.34,0,.17,.28,.17)
   part('ball','#6e381e',0,-.5,0,.052,.052,.052)
+  part('pole',gold,0,-.47,0,.19,.045,.19)
   const bell = assemble(pavilion)
   bell.position.set(1,3,.02)
 
@@ -325,6 +362,41 @@ export function buildGarden(index: number) {
   contact(root,2.83,.544,1,.67,.57)
   lantern.add(lamp,glow)
 
+  // Strawberry shortcake on a footed plate, with separately animated flames.
+  part('pole',timber,0,.27,0,.11,.54,.11)
+  part('pole',gold,0,.05,0,.37,.07,.37)
+  part('pole',gold,0,.56,0,.57,.061,.57)
+  for(let layer=0;layer<2;layer++){
+    const r=layer ? .305 : .48, y=.73+layer*.29
+    part('pole','#ffe2b1',0,y,0,r,.28,r)
+    part('pole','#cf3655',0,y,0,r+.004,.066,r+.004)
+    part('pole','#fffaf2',0,y+.12,0,r+.017,.095,r+.017)
+    for(let j=0;j<14;j++){
+      const a=j*Math.PI/7
+      part('ball',j%2 ? '#f6383f' : '#fff7e2',Math.cos(a)*(r-.055),y+.195,Math.sin(a)*(r-.055),.056,.073,.056)
+    }
+  }
+  for(let i=-1;i<=1;i++) part('pole',i ? '#ed6095' : '#55bed1',i*.143,1.34,0,.035,.32,.035)
+  const cake=assemble(root,10)
+  cake.position.set(-1.56,.55,.63)
+  for(let i=-1;i<=1;i++) part('blade','#ffb11f',i*.143,.103,0,.051,.112,.051)
+  const flames=assemble(cake)
+  flames.position.y=1.49
+  const candleHalo=halo(flames,.75)
+  const candle=new T.PointLight('#ff9021',1.4,1.9)
+  candle.position.y=.19
+  flames.add(candle)
+
+  part('pole','#195947',0,0,0,.39,.048,.39)
+  part('pole',gold,0,.034,0,.36,.031,.36)
+  part('pole','#40aa8e',0,.056,0,.313,.023,.313)
+  for(let j=0;j<8;j++){
+    const a=j*Math.PI/4
+    part('blade',cream,.156*Math.sin(a),.077,.156*Math.cos(a),.059,.016,.118,0,a)
+  }
+  const pad=assemble(root,12)
+  pad.position.set(landmarks[12].walk,.59,1.78)
+
   const deck = walkway(winter)
   root.add(deck)
   planks.forEach((p,i)=>{
@@ -355,6 +427,7 @@ export function buildGarden(index: number) {
       const x = cx+d*Math.sin(a), z = cz+d*Math.cos(a), r = .21+rand()*.47
       if((x/5.57)**2+(z/3.78)**2<1 || ((x+3.5)/1.83)**2+((z-3.65)/1.12)**2<1) continue
       if(planks.some(p=>(x-p.x)**2+(z-p.z)**2 < (.62+r*.88)**2)) continue
+      if(Math.abs(Math.hypot((x+3.65)/3,(z-5.66)/1.93)-1)<(.73+r)/2) continue
       if(pads.some(p=>(x-p.x)**2+(z-p.z)**2 < ((r+p.r)*.81)**2)) continue
       pads.push({x,z,r})
       const raised = rand()>.43
@@ -411,6 +484,42 @@ export function buildGarden(index: number) {
   })
   const drift = index<2 ? driftingLeaves(index===1,rand) : null
   if(drift) root.add(drift.leaves)
+  // Stone wishing well, spindle and bucket.
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6
+    for(let j=0;j<3;j++) {
+      const b=a+j*.26
+      part('box',j===2 ? cream : stone,.42*Math.sin(b),.1+j*.18,.42*Math.cos(b),.217,.17,.14,0,b)
+    }
+  }
+  for(const x of [-.43,.43]) part('box',timber,x,.77,0,.075,1,.075)
+  part('pole',timber,0,1.17,0,.061,1.1,.061,0,0,Math.PI/2)
+  part('pole','#377893',0,.32,0,.36,.03,.36)
+  part('pole',gold,0,.94,0,.013,.46,.013)
+  part('pole',timber,0,.71,0,.107,.16,.107)
+  const well=assemble(root,13)
+  well.position.set(-3.68,.54,.83)
+  part('pole',gold,0,0,0,.091,.033,.091)
+  const coin=assemble(well)
+  // Fan of eye-spotted feathers.
+  part('ball','#08726b',0,.31,0,.18,.26,.21)
+  part('ball','#0659a7',0,.56,.14,.098,.29,.104)
+  part('ball','#127dc4',0,.83,.16,.126,.119,.121)
+  part('cone',gold,0,.8,.32,.057,.16,.057,Math.PI/2)
+  for(const x of [-1,1]){
+    part('pole',gold,x*.07,.11,0,.017,.22,.018)
+    part('ball','#071b31',x*.077,.845,.252,.022,.022,.022)
+    part('blade','#0c8278',x*.033,.99,.16,.022,.104,.026,0,0,-x*.29)
+  }
+  const peacock=assemble(root,15)
+  peacock.position.set(3.66,.56,.84)
+  for(let i=-9;i<=9;i++){
+    const a=i*.156
+    for(const [r,w,h,c,z] of [[.65,.102,.652,'#149974',0],[1.1,.093,.148,gold,.042],[1.1,.069,.109,'#55f6ce',.07],[1.1,.048,.074,'#193fa0',.1]] as const)
+      part('ball',c,Math.sin(a)*r,Math.cos(a)*r,z,w,h,.046,0,0,-a)
+  }
+  const fan=assemble(peacock)
+  fan.position.set(0,.21,-.17)
   const family = new T.Group()
   root.add(family)
   const people = chapters[index].map(({x,size,outfit,colour,skirt})=>{
@@ -446,9 +555,29 @@ export function buildGarden(index: number) {
     }
     if (outfit==='school') part('box',colour,0,.481,-.139,.24,.26,.125)
     const body = assemble(person)
-    return {person,offset:person.position.x,body,legs}
+    const hand=new T.Group()
+    body.add(hand)
+    hand.position.set(.18,.36,.035)
+    return {person,offset:person.position.x,body,legs,hand}
   })
   family.position.set(0,.6,1.78)
-  return {root, garland, drift, chimes, family, people, bell, willow, reeds, lotus, lamp, glow, fish, birds,
+  const hero=people.find(p=>p.offset===0)!
+  const bouquet=Array.from({length:5},(_,i)=>{
+    const x=(i-2)*.074
+    branch([0,0,0],[x,.21,.08],.011,'#47873b')
+    for(let j=0;j<5;j++)part('ball',['#fc5272','#fff8d2','#ee9efa','#ffa038','#ff6674'][i],x+.044*Math.sin(j*1.26),.21+.044*Math.cos(j*1.26),.085,.037,.037,.025)
+    part('ball',gold,x,.21,.11,.031,.031,.021)
+    return assemble(hero.hand)
+  })
+  const butterfly=new T.Group()
+  root.add(butterfly)
+  const wings=[-1,1].map(side=>{
+    part('ball','#ff9e22',side*.073,.066,0,.077,.103,.016,0,0,-side*.48)
+    part('ball','#a83622',side*.051,-.026,0,.051,.058,.014)
+    part('ball',cream,side*.101,.105,.015,.021,.024,.009)
+    return assemble(butterfly)
+  })
+  return {root,hero,terrain,meadow,well,coin,fan,peacock,butterfly,wings,bouquet, garland, drift, chimes, family, people, bell, willow, reeds, lotus, lamp, glow, fish, birds,
+    pad,flames,candleHalo,candle,
     hearth, lanternPaper, halos, lampHalo}
 }

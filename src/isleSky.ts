@@ -17,7 +17,7 @@ export const sourcePosition = new T.Vector3(18,7.4,-53)
 
 export function createSky() {
   const uniforms = {
-    source:{value:sourcePosition}, zenith:{value:new T.Color()}, horizon:{value:new T.Color()},
+    rainbow:{value:0},source:{value:sourcePosition.clone()}, zenith:{value:new T.Color()}, horizon:{value:new T.Color()},
     disc:{value:new T.Color()}, halo:{value:new T.Color()},
     night:{value:false}, time:{value:0},
   }
@@ -33,7 +33,7 @@ export function createSky() {
       varying vec3 world;
       uniform vec3 zenith, horizon, halo, source;
       uniform bool night;
-      uniform float time;
+      uniform float time,rainbow;
       ${billows}
       float hash(vec2 p){
         vec3 q = fract(p.xyx*vec3(.1031,.103,.0973));
@@ -66,6 +66,10 @@ export function createSky() {
           vec3 vapor=night ? mix(zenith,lining,.25) : mix(lining,vec3(1.,.96,.93),.74);
           sky=mix(sky,vapor,cloud*(night ? .56 : .55));
         }
+        float arc=length(vec2(ray.x,ray.y+.23));
+        float band=(arc-.51)/.056;
+        vec3 spectrum=.52+.48*cos(vec3(0.,2.,4.)+band*5.);
+        sky+=rainbow*spectrum*.37*smoothstep(0.,.3,band)*(1.-smoothstep(.7,1.,band))*step(ray.z,0.);
         gl_FragColor = vec4(sky,1.);
         #include <colorspace_fragment>
       }`,

@@ -39,9 +39,9 @@ export const chapters: Person[][] = [
 ]
 
 export const chapterLabels = [
-  ' Mummmy as a little girl with her parents and two little brothers',
-  ' Mummmy in school with two friends and her two brothers',
-  ' Mummmy and her husband on their wedding day',
-  ' Mummmy, her child, and the whole family',
+  'Mummy as a little girl with her parents and two little brothers',
+  'Mummy in school with two friends and her two brothers',
+  'Mummy and her husband on their wedding day',
+  'Mummy, her child, and the whole family',
 ]
 

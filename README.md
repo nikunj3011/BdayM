@@ -2,11 +2,11 @@
 
 Run from this folder with npm ci, then npm run dev. Use npm run build to create the production site in dist.
 
-Edit src/birthday.ts to customize the letter, photo captions and story, and Open when notes.
+The home page opens the 3D island and requires WebGL 2. The earlier gift and 2D pages remain in the source without public navigation.
 
-Put an MP3 in public/audio and set voice.file to a path like audio/mum.mp3. Set voice.words to the recording transcript. When the file is blank, the page can read the sample message aloud using the browser's voice.
+Drag to orbit, scroll or pinch to zoom, and walk with A/D or the arrows. Use Boat to take the girl onto the pond, switch direction with the arrows and choose Return to land. Jump takes her to the spring pad. Tap Temple to ring the bell or Cake to make a wish. On a small screen, More reveals the other activities.
 
-Put the photos in public/photos. Set each photo's file to a path like photos/then.jpg and supply its alt text. Blank slots display decorative placeholders.
+Edit src/story.ts for chapter text and the family cast. The music loop uses the piano, guitar and sitar photos in public/instruments. Browsers that restrict autoplay start the music on the first interaction.
 
 ## GitHub Pages
 

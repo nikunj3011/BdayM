@@ -187,7 +187,7 @@ export function createWishes(){
     sparks.material.uniforms.height.value=height
     for(let i=0;i<lantern.count;i++){
       const summoned=i>=14
-      const progress=summoned ? (lanternAge-(i-14)*.42)/10 : night && i<4 ? (t/(14+i%4)+i*.618)%1 : 0
+      const progress=summoned ? (lanternAge-(i-14)*.42)/10 : (t/(17+i%4)+i*.618)%1
       const u=T.MathUtils.clamp(progress,0,1)
       const side=i%2 ? -1 : 1
       const x=summoned ? 2.83+u*(i-15)*1.51 : side*(4.39+3.9*(.5+.5*Math.sin(i*37)))+u*side*1.79
@@ -209,7 +209,7 @@ export function createWishes(){
     // Instances climb outside their launch bounds while the lamp is lit.
     lantern.boundingSphere=null
     koi.forEach(({fish,tail},i)=>{
-      const u=T.MathUtils.clamp((fishAge-i*.56)/8,0,1)
+      const u=i<2 ? (t/14+(i ? .12 : .43))%1 : T.MathUtils.clamp((fishAge-(i-2)*.56)/8,0,1)
       const s=fade(u*9)*fade((1-u)*5)*(i ? .93 : 1.23)
       fish.visible=s>.001
       paths[i].getPoint(u,fish.position)

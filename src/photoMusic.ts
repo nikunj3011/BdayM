@@ -82,7 +82,7 @@ const partials = {
   Piano: [[1, 1, 1.15], [1.002, .24, .96], [2.001, .41, .53], [3.006, .24, .31], [4.014, .15, .16], [5.027, .1, .09]],
 }
 
-export function playStep(context: AudioContext, output: AudioNode, instrument: Instrument, notes: Note[], time: number, volume: number) {
+export function playStep(context: BaseAudioContext, output: AudioNode, instrument: Instrument, notes: Note[], time: number, volume: number) {
   for (const [index, note] of notes.entries()) {
     const start = time + index * .017
     const frequency = 440 * 2 ** ((note.pitch - 69) / 12)
