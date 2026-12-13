@@ -77,8 +77,10 @@ export default function Isle3D() {
 
   useEffect(()=>{
     const view = canvas.current!
+    const arrival = document.getElementById('arrival')
     if (!view.getContext('webgl2',{antialias:true})) {
       setFallback(true)
+      arrival?.remove()
       return
     }
     const garden = createIsle(view,visit,showChapter,{
@@ -88,6 +90,17 @@ export default function Isle3D() {
       photo:(index,url)=>{memories.current[index]=url}
     })
     world.current = garden
+    // createIsle draws its first frame synchronously. Let the browser present it before fading.
+    if (arrival) {
+      requestAnimationFrame(()=>{
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          arrival.remove()
+          return
+        }
+        arrival.classList.add('ready')
+        window.setTimeout(()=>arrival.remove(),600)
+      })
+    }
     function startMusic(){
       try {
         const context = sound.current ??= new AudioContext()

@@ -3,11 +3,68 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f9f1e5" />
-    <title>For  Mummy, with love</title>
+    <meta name="theme-color" content="#13243c" />
+    <title>For Mummy, with love</title>
+    <style>
+      #arrival {
+        position: fixed; inset: 0; z-index: 100; display: grid;
+        place-content: center; justify-items: center; text-align: center;
+        background: radial-gradient(ellipse at 50% 46%, #364e67, #172b46 54%, #0d192d);
+        color: #fff4dd; font: 1rem system-ui, sans-serif;
+        transition: opacity .55s ease;
+      }
+      #arrival.ready { opacity: 0; pointer-events: none; }
+      #arrival svg { width: min(13rem, 48vw, 38vh); margin-bottom: 1rem; }
+      #arrival strong { font: normal clamp(1.55rem, 6vw, 2.4rem) Georgia, serif; }
+      #arrival span { margin-top: .85rem; color: #ffdfab; font-size: .85rem; letter-spacing: .06em; }
+      #arrival a { color: inherit; margin-top: 1rem; }
+      #arrival [hidden] { display: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        #arrival .boat { transform-origin: 100px 76px; animation: rock 3s ease-in-out infinite alternate; }
+        #arrival .stars { animation: twinkle 1.6s ease-in-out infinite alternate; }
+      }
+      @keyframes rock { from { transform: translateY(-3px) rotate(-4deg); } to { transform: translateY(2px) rotate(4deg); } }
+      @keyframes twinkle { from { opacity: .35; } to { opacity: 1; } }
+    </style>
   </head>
   <body>
+    <div id="arrival" role="status" aria-live="polite">
+      <svg viewBox="0 0 200 130" aria-hidden="true">
+        <defs>
+          <linearGradient id="dawn" x2="0" y2="1">
+            <stop stop-color="#ffdf93"/><stop offset="1" stop-color="#f08980"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#dawn)" d="M49 83a51 51 0 0 1 102 0Z"/>
+        <g class="stars" fill="#ffe3a8">
+          <path d="M47 20l2 9 7 2-7 2-2 9-2-9-7-2 7-2zm106-8 2 7 6 2-6 2-2 7-2-7-6-2 6-2z"/>
+          <circle cx="23" cy="57" r="2"/><circle cx="178" cy="49" r="2"/><circle cx="92" cy="13" r="1.6"/>
+        </g>
+        <g class="boat">
+          <path fill="#fff8e2" d="M65 73l35-35 35 35Z"/>
+          <path fill="#ecc494" d="M100 38v35h35Z"/>
+          <path fill="#ffe8bd" d="M36 58l116 27H68Z"/>
+          <path fill="#fffaf0" d="M164 58L68 85h66Z"/>
+        </g>
+        <path fill="none" stroke="#ffdfab" stroke-width="2" stroke-linecap="round" d="M13 88h42m90 0h42M52 96h96m-81 9h25m11 0h22m-41 9h32m-19 8h6"/>
+      </svg>
+      <strong>For Mummy, with love</strong>
+      <span>Loading the island…</span>
+      <a href="" hidden>Try again</a>
+    </div>
     <div id="root"></div>
+    <script>
+      function showLoadError() {
+        const screen = document.getElementById('arrival')
+        if (!screen || screen.classList.contains('ready')) return
+        screen.querySelector('span').textContent = 'The island couldn’t load.'
+        screen.querySelector('a').hidden = false
+      }
+      window.addEventListener('error', event => {
+        if (event.target instanceof HTMLScriptElement) showLoadError()
+      }, true)
+      window.addEventListener('island-load-error', showLoadError)
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
