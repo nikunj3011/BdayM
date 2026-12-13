@@ -40,7 +40,8 @@ export function magic(){
     const state=end>=0 ? 1 : (season===2 ? 4 : season===4 ? 2 : season===5 ? 1 : season===6 ? 3 : cycle<25 ? 1 : cycle<43 ? 2 : cycle<65 ? 3 : cycle<80 ? 1 : 5)
     const snow=state===4
     const storm=state===5
-    rain.count=snow ? 940 : storm ? 270 : 160
+    const rainDrops=160
+    rain.count=snow ? 940 : storm ? 270 : season===4 ? Math.round(rainDrops*.6) : rainDrops
     const intensity=snow ? 1 : storm ? .46 : state===2 ? .32 : 0
     weather=T.MathUtils.damp(weather,intensity,2,dt)
     rain.visible=weather>.01

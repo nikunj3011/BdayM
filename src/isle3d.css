@@ -38,9 +38,7 @@
 .isle :is(button,a):hover, .isle button[data-selected=true] { background: #394153; border-color: #ffe4ac; }
 .isle :focus-visible { outline-color: white; outline-offset: 2px; }
 .isle footer { inset-inline: 0; text-align: center; pointer-events: none; text-shadow: 0 2px 9px #121624b0; }
-.isle footer p { margin: 0; line-height: 1.38; font-size: .92rem; }
 .isle footer { bottom: max(1rem,env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: .62rem; }
-.isle footer p { font-size: .81rem; padding-inline: .75rem; }
 .isle nav { display: flex; justify-content: center; align-items: center; gap: .3rem; pointer-events: auto; }
 .isle-seasons { border-radius: 2rem; background: #132030d9; padding: .25rem; border: 1px solid #fff2d348; }
 .isle-seasons button { background: transparent; border: 0; backdrop-filter: none; }
@@ -58,14 +56,12 @@
   .isle a,.isle button { font-size: .72rem; padding: .65rem .5rem; }
   .isle header { justify-content: center; inset-inline: .25rem; flex-wrap: wrap; }
   .isle footer { gap: .45rem; }
-  .isle footer p { font-size: .74rem; }
   .isle-pad { bottom: 6rem; }
   .isle-pad button { font-size: 1rem; padding: .6rem; }
   .isle-seasons { gap: 0; }
   .isle-seasons button[aria-label]:not([aria-pressed]) { padding-inline: .55rem; }
 }
 @media (max-height: 570px) and (orientation:landscape) {
-  .isle footer p { display: none; }
   .isle footer { bottom: .45rem; gap: .25rem; }
   .isle footer button { padding: .43rem .63rem; font-size: .74rem; }
   .isle-pad { bottom: 30%; }
@@ -108,4 +104,39 @@
     content: attr(data-number);
     font-size: .82rem;
   }
+}
+
+.isle-notice {
+  --accent: #ffdb91;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  box-sizing: border-box;
+  max-width: min(25rem, 92vw);
+  padding: .8rem 1.15rem .8rem .9rem;
+  border: 1px solid #ffe2a95c;
+  border-radius: 1.35rem;
+  background: linear-gradient(115deg, #25344ced, #101d32f2);
+  box-shadow: 0 6px 24px #07142947;
+  backdrop-filter: blur(12px);
+  color: #fff8e8;
+  font: 500 clamp(.93rem, 1.4vw, 1.05rem)/1.4 Georgia, serif;
+  text-align: left;
+  text-wrap: pretty;
+}
+.isle-notice[data-kind=flowers] { --accent: #ffbace; }
+.isle-notice[data-kind=well] { --accent: #a9e6ff; }
+.isle-notice svg { flex: none; width: 1.55rem; color: var(--accent); }
+.isle-progress { display: flex; gap: .3rem; margin-top: .38rem; }
+.isle-progress span { flex: 1; height: .24rem; border-radius: 1rem; background: #ffffff38; }
+.isle-progress [data-filled=true] { background: var(--accent); }
+@media (max-width: 680px) {
+  .isle-notice { position: fixed; top: calc(max(1rem, env(safe-area-inset-top)) + 3.5rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .isle-notice { animation: island-notice-in .3s ease-out; }
+  .isle-progress span { transition: background .25s; }
+}
+@keyframes island-notice-in {
+  from { opacity: 0; transform: translateY(.5rem); }
 }
