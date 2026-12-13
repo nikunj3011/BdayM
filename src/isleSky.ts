@@ -10,6 +10,12 @@ const palettes = [
     nightSky:'#05122c', dusk:'#355787', lake:'#0b2138', glow:'#b4d9ff'},
   {zenith:'#247bbf', horizon:'#bde6f5', disc:'#ffce72', halo:'#ffedb2', stone:'#245647',
     nightSky:'#06172f', dusk:'#2c596c', lake:'#062936', glow:'#c1e4f5'},
+  {zenith:'#465d88', horizon:'#b9e5e8', disc:'#e9ffff', halo:'#d4fffb', stone:'#21515b',
+    nightSky:'#071530', dusk:'#34576d', lake:'#082836', glow:'#bde8ff'},
+  {zenith:'#578cca', horizon:'#ffb36b', disc:'#ffbb46', halo:'#ffda8e', stone:'#694430',
+    nightSky:'#181234', dusk:'#874e43', lake:'#302040', glow:'#ffe4bd'},
+  {zenith:'#8658ae', horizon:'#ff957e', disc:'#ffcf6a', halo:'#fff2bc', stone:'#673452',
+    nightSky:'#200f38', dusk:'#893e68', lake:'#361932', glow:'#ffcfba'},
 ]
 
 // The outer ridge is about 40 units away. Both lights rise beyond that range.

@@ -144,7 +144,7 @@ export function createAir(){
       uniforms.narrow.value=1-T.MathUtils.smoothstep(aspect,.85,1.76)
     },
     set(chapter:number,night:boolean,fog:T.Color){
-      uniforms.tint.value.set(['#ff387c','#ff9b16','#37b4ff','#ff629e'][chapter])
+      uniforms.tint.value.set(['#ff387c','#ff9b16','#37b4ff','#ff629e','#84dcff','#ffac33','#ff609b'][chapter])
       uniforms.night.value=night
       uniforms.mist.value.copy(fog).lerp(new T.Color('#fffafa'),night ? .18 : .64)
     },

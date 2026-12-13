@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
-import { boardwalk, mountains, planks } from './isleLandscape'
+import { boardwalk, jumpPoint, mountains, planks } from './isleLandscape'
 import { buildGarden, landmarks, seasons } from './garden'
 import { createSky, createBounce } from './isleSky'
 import { createAir } from './isleAir'
@@ -12,12 +12,15 @@ import type { islandMusic } from './isleMusic'
 import { paperBoat } from './isleRide'
 import { createLens, lakeLife } from './isleOptics'
 
-// Spring, autumn, winter and summer in chapter order.
+// Lighting by season ID.
 const daylight = [
   {power:4.15, sky:'#d9eeff', bounce:'#d2ba91', rim:'#fff1dd'},
   {power:4.3, sky:'#dbeaff', bounce:'#deb680', rim:'#ffeac6'},
   {power:3.25, sky:'#cde5ff', bounce:'#c3dbe8', rim:'#fff2df'},
   {power:4.2, sky:'#d0e7ff', bounce:'#c0bf87', rim:'#fff5dc'},
+  {power:3.55, sky:'#b6daff', bounce:'#96c5ac', rim:'#d9faff'},
+  {power:4.1, sky:'#ffdfc9', bounce:'#e2ac71', rim:'#ffcf8a'},
+  {power:3.9, sky:'#ffdaef', bounce:'#e9ae8b', rim:'#ffe5b4'},
 ]
 const moonlight = {power:2.7, sky:'#7799ce', bounce:'#535579', rim:'#aac7ef'}
 
@@ -176,7 +179,7 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
   const life = lakeLife()
   const extra=magic()
   scene.add(extra.root)
-  let climate=0, picked=0, idle=0, selection=-1, endStart=-1, nextStage=-2
+  let picked=0, idle=0, selection=-1, endStart=-1, nextStage=-2
   let previousNight=false, snapshot=true, held=false, opened=false, started=0
   const seen=new Set([0])
   const hand=new T.Vector3(), aim=new T.Vector3(), viewOffset=new T.Vector3()
@@ -192,8 +195,8 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
       if(endStart>=0)return
       opened=true
       previousNight=dark
-      season(3)
-      onChapter(3)
+      season(seasons.length-1)
+      onChapter(chapter)
       progress=destination=target=islandX=0
       endStart=time
       light(false)
@@ -250,10 +253,10 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
   function light(night: boolean) {
     dark = night
     const season = seasons[chapter]
-    const light = night ? moonlight : daylight[chapter]
-    const palette = horizon.set(chapter,night)
+    const light = night ? moonlight : daylight[season.id]
+    const palette = horizon.set(season.id,night)
     fog.color.set(night ? palette.dusk : season.fog)
-    air.set(chapter,night,fog.color)
+    air.set(season.id,night,fog.color)
     uniforms.mist.value.copy(fog.color)
     uniforms.water.value.set(night ? palette.lake : season.water)
     sun.position.copy(horizon.orb.position).setLength(13)
@@ -276,8 +279,8 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
     garden.lanternPaper.emissiveIntensity = night ? 2.8 : .7
     garden.halos.forEach(halo=>halo.value = night ? 1.1 : .14)
     garden.hearth.intensity = night ? 5.3 : .65
-    motes.color.set(night && chapter!==2 ? '#ffe77c' : chapter<2 ? '#fffbe1' : season.drift)
-    motes.size = chapter===2 ? .07 : night ? .055 : .034
+    motes.color.set(night && season.id!==2 ? '#ffe77c' : season.id<2 ? '#fffbe1' : season.drift)
+    motes.size = season.id===2 ? .07 : night ? .055 : .034
   }
   light(false)
   baseSun.copy(horizon.orb.position)
@@ -315,6 +318,12 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
     started=time
     interrupt()
   }
+  // The walkers travel in pairs. Align Mummy's row with the pad in every chapter.
+  function padProgress() {
+    const row = Math.floor(garden.people.indexOf(garden.hero)/2)
+    const lastRow = Math.floor((garden.people.length-1)/2)
+    return jumpPoint - (row-lastRow/2)*.49/length
+  }
   function visit(id: number, position?:number) {
     if(endStart>=0)return
     selection=id
@@ -331,7 +340,7 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
     }
     sailing = id===11 && !sailing
     if(id===12) onPad=false
-    destination = id===6 ? (position ?? (destination>0 ? 0 : .84)) : 0
+    destination = id===12 ? padProgress() : id===6 ? (position ?? (destination>0 ? 0 : .84)) : 0
     crossing = 0
     events[id] = time
     target = landmarks[id].walk
@@ -387,7 +396,9 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
         const perPlank = hit.object.userData.facesPerPlank
         const fraction = perPlank && hit.faceIndex!=null
           ? Math.floor(hit.faceIndex/perPlank)/(planks.length-1) : undefined
-        onVisit(object.userData.landmark,fraction)
+        // Include adjacent planks so the low, foreshortened pad is easy to tap.
+        if (fraction !== undefined && Math.abs(fraction-jumpPoint)*length < .65) onVisit(12)
+        else onVisit(object.userData.landmark,fraction)
         return
       }
       object = object.parent
@@ -410,7 +421,7 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
   function render() {
     const delta = Math.min(endStart>=0 ? .5 : .1,clock.getDelta())
     time += delta
-    if(!opened && seen.size===4 && time-started>15 && idle>6 && !sailing && !held && !canvas.parentElement?.querySelector('details[open]'))finale(true)
+    if(!opened && seen.size===seasons.length && time-started>15 && idle>6 && !sailing && !held)finale(true)
     const end=endStart<0?-1:time-endStart
     if(end>=0){
       const stage=end>=28?28:end>=16?16:end>=11?11:end>=6?6:0
@@ -459,16 +470,16 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
     const gap = target-islandX
     const walking = speed>0 && (gap!==0 || destination!==progress)
     // Return to the junction before walking to another landmark.
-    if(progress===0) {
-      const padX=garden.pad.position.x
-      const next=advance(islandX,target,speed)
-      islandX=(next-padX)*(islandX-padX)<0 ? padX : next
+    if(progress===0) islandX=advance(islandX,target,speed)
+    const padAt=padProgress()
+    if(!movingOut || islandX===1) {
+      const next=advance(progress,destination,speed/length)
+      progress=(next-padAt)*(progress-padAt)<0 ? padAt : next
     }
-    if(!movingOut || islandX===1) progress = advance(progress,destination,speed/length)
     family.position.set(islandX,.6,1.78)
     const line = T.MathUtils.smoothstep(progress,0,.1)
     if(progress>0) boardwalk.getPointAt(progress,family.position)
-    const touching = progress===0 && Math.abs(islandX-garden.pad.position.x)<.038
+    const touching = Math.abs(progress-padAt)<.00001
     if(touching && !onPad && !motion.matches && time-jumpStart>=.84) jumpStart=time
     onPad=touching
     const u=T.MathUtils.clamp((time-jumpStart)/.84,0,1)
@@ -557,12 +568,13 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
     garden.coin.position.set(.2,1.02+3*toss-2.65*toss*toss,.82-.62*toss)
     garden.coin.rotation.x=toss*14
     if(toss>=1.26 && toss-delta<1.26)ui.notice('Mummy, may the kindness you give us find its way back to you every day.')
-    const weather=extra.update(ambient,delta,dark,chapter,climate,hand,time-events[16],end,camera,motion.matches)
+    const seasonId = seasons[chapter].id
+    const weather=extra.update(ambient,delta,dark,seasonId,hand,time-events[16],end,motion.matches)
     ridge.uniforms.clock.value=ambient
     horizon.uniforms.rainbow.value=T.MathUtils.damp(horizon.uniforms.rainbow.value,weather.state===3 && !dark ? 1:0,2,delta)
-    sun.intensity=(dark?moonlight.power:daylight[chapter].power)*(1-.46*weather.weather)*(end>=0&&!dark?1-.85*smooth(end,1,6):1)
+    sun.intensity=(dark?moonlight.power:daylight[seasonId].power)*(1-.46*weather.weather)*(end>=0&&!dark?1-.85*smooth(end,1,6):1)
     uniforms.boat.value.set(boat.hull.position.x,boat.hull.position.z)
-    ui.audio()?.update(chapter,camera.position.distanceTo(aim.set(1,2.6,0))*.25,1-camera.position.x,wind,weather.weather,end,weather.lightning)
+    ui.audio()?.update(seasonId,camera.position.distanceTo(aim.set(1,2.6,0))*.25,1-camera.position.x,wind,weather.weather,end,weather.lightning)
     const wish=time-events[10]
     const candlesLit=end>=0 ? end<9 : wish>3.4 || wish<.46
     garden.flames.scale.setScalar(candlesLit ? 1 : .0001)
@@ -619,7 +631,7 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
     if(!motion.matches) {
       for(let i=0;i<particles.length;i+=3) {
         particles[i] += delta*(.09+.14*Math.sin(i)+gust*2.5)
-        particles[i+1] -= delta*((chapter===2 ? .75 : .28)+gust)
+        particles[i+1] -= delta*((seasonId===2 ? .75 : .28)+gust)
         if(particles[i+1]<0) particles[i+1]+=8
         if(particles[i]>8) particles[i]-=16
       }
@@ -648,7 +660,7 @@ export function createIsle(canvas: HTMLCanvasElement, onVisit: (id: number, dest
   }
   render()
   return {
-    season, light, visit, finale,weather(index:number){climate=index},
+    season, light, visit, finale,
     get flowers(){return picked},
     reset(){interrupt();resize()},
     get controlsEnabled(){return controls.enabled},

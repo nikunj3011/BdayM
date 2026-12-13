@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-export const climates=['Auto','Clear','Rain','Rainbow','Snow','Storm'] as const
+
 const smooth=T.MathUtils.smoothstep
 const tau=Math.PI*2
 
@@ -31,37 +31,25 @@ export function magic(){
   const rain=batch(sphere,'#e3faff',940)
   Object.assign(rain.material,{transparent:true,depthWrite:false})
   const meteor=batch(sphere,'#ffeccf',36)
-  const branch=new T.Group()
-  root.add(branch)
-  for(const s of [-1,1]){
-    const twig=new T.Mesh(new T.CylinderGeometry(.014,.07,2.9,6),new T.MeshBasicMaterial({color:'#302c28'}))
-    twig.position.set(s*1.23,-.2,0)
-    twig.rotation.z=s*.47
-    branch.add(twig)
-    for(let i=0;i<16;i++){
-      const leaf=new T.Mesh(sphere,new T.MeshBasicMaterial({color:i%2?'#405d38':'#617734'}))
-      leaf.position.set(s*(1.69-i*.064),-1.13+i*.126,.05)
-      leaf.rotation.z=s*(i%2 ? .92 : -.43)
-      leaf.scale.set(.071,.22,.042)
-      branch.add(leaf)
-    }
-  }
   let weather=0
   const flash=new T.PointLight('#cbdfff',0,34)
   flash.position.set(0,8,-6)
   root.add(flash)
-  function update(t:number,dt:number,night:boolean,season:number,mode:number,hero:T.Vector3,diyaAge:number,end:number,camera:T.PerspectiveCamera,reduced:boolean){
+  function update(t:number,dt:number,night:boolean,season:number,hero:T.Vector3,diyaAge:number,end:number,reduced:boolean){
     const cycle=t%92
-    const state=end>=0 ? 1 : mode || (season===2 ? 4 : cycle<25 ? 1 : cycle<43 ? 2 : cycle<65 ? 3 : cycle<80 ? 1 : 5)
+    const state=end>=0 ? 1 : (season===2 ? 4 : season===4 ? 2 : season===5 ? 1 : season===6 ? 3 : cycle<25 ? 1 : cycle<43 ? 2 : cycle<65 ? 3 : cycle<80 ? 1 : 5)
     const snow=state===4
-    weather=T.MathUtils.damp(weather,[2,4,5].includes(state)?1:0,2,dt)
+    const storm=state===5
+    rain.count=snow ? 940 : storm ? 270 : 160
+    const intensity=snow ? 1 : storm ? .46 : state===2 ? .32 : 0
+    weather=T.MathUtils.damp(weather,intensity,2,dt)
     rain.visible=weather>.01
     rain.material.opacity=weather*(snow?.93:.44)
     if(rain.visible)for(let i=0;i<rain.count;i++){
       const u=(i*.619+t*(snow?.069:1.02))%1
-      put(rain,i,Math.sin(i*734)*11+u*1.3+Math.sin(i+t)*.35,10-10*u,Math.cos(i*73)*10,snow?.038:.009,snow?.038:.172,.012,.15)
+      put(rain,i,Math.sin(i*734)*11+u*1.3+Math.sin(i+t)*.35,10-10*u,Math.cos(i*73)*10,snow?.038:.009,snow ? .038 : storm ? .095 : .075,.012,.15)
     }
-    const lightning=state===5 && !reduced ? Math.exp(-((t%8-2)**2)/.095):0
+    const lightning=storm && !reduced ? Math.exp(-((t%8-2)**2)/.095):0
     flash.intensity=lightning*340
     bugs.visible=meteor.visible=night
     if(night){
@@ -93,11 +81,6 @@ export function magic(){
       put(glow,i,x,y+.13,z,.17*r)
     }
     for(const m of [rain,bugs,meteor,bowls,flames,glow]) if(m.visible)m.instanceMatrix.needsUpdate=true
-    branch.visible=!finale && camera.aspect>1.24 && camera.position.y>2
-    branch.position.set(0,0,-3).applyQuaternion(camera.quaternion).add(camera.position)
-    branch.quaternion.copy(camera.quaternion)
-    branch.scale.x=camera.aspect*1.14
-    branch.rotateZ(.024*Math.cos(t))
     return {state,weather,lightning}
   }
   return {root,update}

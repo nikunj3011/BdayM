@@ -5,6 +5,7 @@ export const boardwalk = new T.CatmullRomCurve3([
   [1,1.78],[1,3.26],[2.14,4.59],[4.05,4.47],[6.26,3.42],
   [7.51,4.65],[6.7,6.65],[4.87,8.12],[5.4,9.87],
 ].map(([x,z])=>new T.Vector3(x,.6,z)))
+export const jumpPoint = .5
 export const planks = boardwalk.getSpacedPoints(69)
 
 // Ginkgo fans have a split crown and a stalk. Blossom petals taper to a notch.

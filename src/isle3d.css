@@ -18,20 +18,12 @@
   background: linear-gradient(transparent 74%,#101338bf);
 }
 .isle[data-night=true]::after { background: linear-gradient(transparent 72%,#080e32cd); }
-.isle .isle-chapter { text-shadow: 0 1px 3px #241035de,0 2px 12px #29134c95; }
-.isle .isle-chapter p { text-shadow: 0 1px 3px #1d092fee,0 0 6px #1d092fcc; }
-.isle[data-season=Autumn][data-night=false] .isle-chapter p { text-shadow: inherit; }
-.isle[data-season=Autumn][data-night=false] .isle-chapter {
-  color: #552610;
-  text-shadow: 0 1px 7px #fff4c4;
-}
-.isle header,.isle footer,.isle-chapter,.isle-pad { position: absolute; z-index: 1; }
+.isle header,.isle footer,.isle-pad { position: absolute; z-index: 1; }
 .isle header {
-  display: flex; align-items: center; gap: .6rem; pointer-events:none;
+  display: flex; justify-content: flex-end; align-items: center; gap: .6rem; pointer-events:none;
   inset: max(1rem, env(safe-area-inset-top)) 3% auto;
 }
 .isle header button { pointer-events:auto; }
-.isle header button:first-child { margin-right: auto; }
 .isle a, .isle button {
   font: 550 .86rem/1.2 system-ui,sans-serif;
   padding: .68rem 1rem;
@@ -45,75 +37,44 @@
 }
 .isle :is(button,a):hover, .isle button[data-selected=true] { background: #394153; border-color: #ffe4ac; }
 .isle :focus-visible { outline-color: white; outline-offset: 2px; }
-.isle-chapter, .isle footer { inset-inline: 0; text-align: center; pointer-events: none; text-shadow: 0 2px 9px #121624b0; }
-.isle-chapter { top: 5.5%; padding: 0 1rem; animation: isle-title .65s ease-out; }
-.isle-chapter h1 { max-width: none; font-size: clamp(2rem,4.6vw,4.1rem); margin: .35rem auto .45rem; }
-.isle-chapter p, .isle footer p { margin: 0; line-height: 1.38; font-size: .92rem; }
-.isle-chapter p:first-child { text-transform: uppercase; letter-spacing: .22em; font-size: .67rem; }
+.isle footer { inset-inline: 0; text-align: center; pointer-events: none; text-shadow: 0 2px 9px #121624b0; }
+.isle footer p { margin: 0; line-height: 1.38; font-size: .92rem; }
 .isle footer { bottom: max(1rem,env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: .62rem; }
 .isle footer p { font-size: .81rem; padding-inline: .75rem; }
 .isle nav { display: flex; justify-content: center; align-items: center; gap: .3rem; pointer-events: auto; }
-.isle-actions button { background: #152131bf; font-size: .81rem; padding: .55rem .75rem; }
 .isle-seasons { border-radius: 2rem; background: #132030d9; padding: .25rem; border: 1px solid #fff2d348; }
 .isle-seasons button { background: transparent; border: 0; backdrop-filter: none; }
 .isle-seasons button[aria-pressed=true] { background: #ffe5ab; color: #2d2730; }
-.isle-seasons button[aria-label] { font-size: 1.5rem; padding: .18rem .8rem .35rem; }
+.isle-seasons button[aria-label]:not([aria-pressed]) { font-size: 1.5rem; padding: .18rem .8rem .35rem; }
 .isle-pad { bottom: 1.5rem; left: 3%; display: flex; gap: .3rem; }
 .isle-pad button { padding: .7rem; font-size: 1.1rem; }
 .isle-warning { color: #fff4de; background: #142e36; text-align: center; padding: .6rem; }
-@keyframes isle-title { from { opacity: 0; transform: translateY(-.4rem); } }
-.isle-more { display: none; }
 @media (max-width: 1350px) {
-  .isle-chapter { top: max(4.6rem,10%); }
   .isle header { gap: .26rem; }
   .isle a,.isle button { font-size: .76rem; padding: .65rem .69rem; }
-  .isle-pad { bottom: max(25%,12rem); }
-  .isle .isle-actions { display: grid; grid-template-columns: repeat(4,auto); width: min(97%,26rem); }
-  .isle-actions button { padding-inline: .48rem; }
-  .isle-actions[data-more=false] button:nth-child(-n+10) { display:none; }
-  .isle-actions[data-more=true] button:nth-child(9),.isle-actions[data-more=true] button:nth-child(10) { grid-column:span 2; }
-  .isle-more { display: block; }
-  .isle footer:has([data-more=true]) + .isle-pad { bottom: max(32%,17rem); }
-  .isle-chapter p { max-width: 30rem; margin: auto; }
+  .isle-pad { bottom: 6rem; }
 }
 @media (max-width: 530px) {
   .isle a,.isle button { font-size: .72rem; padding: .65rem .5rem; }
   .isle header { justify-content: center; inset-inline: .25rem; flex-wrap: wrap; }
-  .isle header button:first-child { margin-right: 0; }
-  .isle-chapter { top: max(3.8rem,9%); }
-  .isle-chapter p { font-size: .84rem; }
   .isle footer { gap: .45rem; }
   .isle footer p { font-size: .74rem; }
-  .isle-pad { bottom: max(27%,12rem); }
+  .isle-pad { bottom: 6rem; }
   .isle-pad button { font-size: 1rem; padding: .6rem; }
   .isle-seasons { gap: 0; }
-  .isle-seasons button[aria-label] { padding-inline: .55rem; }
-  .isle .isle-actions { gap: .22rem; }
-  .isle-actions button { padding-inline: clamp(.13rem,1.2vw,.45rem); font-size: clamp(.63rem,3vw,.74rem); }
-}
-@media (orientation:portrait) {
-  .isle[data-night=false] .isle-chapter { color: #241545; text-shadow: 0 1px 5px #fff9eeba; }
-  .isle[data-night=false] .isle-chapter p { text-shadow: inherit; }
-  .isle-chapter { top: max(3.8rem,9%); }
+  .isle-seasons button[aria-label]:not([aria-pressed]) { padding-inline: .55rem; }
 }
 @media (max-height: 570px) and (orientation:landscape) {
-  .isle-chapter { top: 1rem; }
-  .isle-chapter h1 { font-size: 1.7rem; }
-  .isle-chapter p:last-child,.isle footer p { display: none; }
+  .isle footer p { display: none; }
   .isle footer { bottom: .45rem; gap: .25rem; }
   .isle footer button { padding: .43rem .63rem; font-size: .74rem; }
-  .isle .isle-actions { display: flex; flex-wrap: wrap; width: 99%; }
-  .isle .isle-actions button { padding-inline: .4rem; }
   .isle-pad { bottom: 30%; }
-  .isle footer:has([data-more=true]) + .isle-pad { bottom: 43%; }
 }
 
 .isle header { z-index:5 }
-.isle-settings { pointer-events:auto; position:relative; font:500 .85rem system-ui; }
-.isle-settings summary { list-style:none; cursor:pointer; padding:.68rem 1rem; background:#142638bf; border:1px solid #fff5; border-radius:2rem }
-.isle-settings div { position:absolute; right:0; top:115%; width:min(85vw,18rem); color:ivory; padding:1rem; background:#132838f5; border-radius:1rem; display:grid; gap:.9rem; max-height:73dvh; overflow:auto }
-.isle-settings select,.isle-settings input { display:block; margin-top:.45rem; width:100%; padding:.45rem; border-radius:.55rem; background:#29475b; color:ivory; border:1px solid #fff3 }
-.isle-settings div button { background:#ffe5ab; color:#2d2730; margin:0 }
+.isle header .isle-play-finale { background:#ffe5ab; color:#2d2730; }
+.isle header .isle-play-finale:hover { background:#fff2cf; }
+.isle-return { pointer-events:auto; }
 .birthday-stars { position:absolute; width:min(17vw,14rem); left:10%; top:12%; filter:drop-shadow(0 0 4px #ffd180); pointer-events:none; animation:reveal 2s both; }
 .isle-finale { position:absolute; inset:0; z-index:3; display:grid; place-items:center; pointer-events:none; overflow:hidden }
 .isle-finale button { position:absolute; right:1rem; bottom:1rem; pointer-events:auto; z-index:3 }
@@ -124,19 +85,27 @@
 @keyframes reveal { from {opacity:0} to {opacity:1} }
 @keyframes bubble { 0% {transform:translateY(16vh) scale(.35);opacity:0} 18%,78% {opacity:1} 100% {transform:translateY(-26vh) scale(1.15);opacity:0} }
 @media(max-width:740px){
- .isle-settings summary {font-size:.72rem;padding:.64rem .46rem}
- .isle-settings div {position:fixed;top:4rem;left:50%;transform:translateX(-50%)}
  .birthday-stars { top:24%; left:36%; width:28% }
- .isle .isle-pad { bottom: max(26%,12rem) }
- .isle footer:has([data-more=true])+.isle-pad {bottom:19rem}
+ .isle .isle-pad { bottom: max(6rem,env(safe-area-inset-bottom) + 5rem) }
 }
 @media(max-height:540px){
- .isle .isle-pad {bottom:36%}
- .isle footer:has([data-more=true])+.isle-pad {bottom:45%}
- .isle-chapter {top:3.6rem}
+ .isle .isle-pad {bottom:5rem}
 }
 @media(prefers-reduced-motion:reduce){
- .isle-chapter,.isle-letter,.birthday-stars { animation:none }
+ .isle-letter,.birthday-stars { animation:none }
  .memory-bubbles img { animation-duration:2s;animation-name:reveal }
  .isle-finale:has(.isle-letter) .memory-bubbles {display:none}
+}
+
+@media (max-width: 620px) {
+  .isle .isle-seasons { gap: 0; }
+  .isle .isle-seasons button[aria-pressed] {
+    width: clamp(2rem, 10vw, 3rem);
+    padding-inline: 0;
+    font-size: 0;
+  }
+  .isle .isle-seasons button[aria-pressed]::before {
+    content: attr(data-number);
+    font-size: .82rem;
+  }
 }

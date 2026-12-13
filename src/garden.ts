@@ -1,14 +1,18 @@
 import * as T from 'three'
-import { lotusLeaf, planks, walkway, driftingLeaves } from './isleLandscape'
+import { boardwalk, jumpPoint, lotusLeaf, planks, walkway, driftingLeaves } from './isleLandscape'
 import { chapters } from './story'
 
 const SHOW_TEMPLE_FLAG = false
 
+// Story order can change independently of the sky, weather and music preset IDs.
 export const seasons = [
-  { name: 'Spring', fog: '#bcdad9', water: '#236d71', sun: '#fff0cf', grass: '#85ac56', leaves: ['#bd6371','#ea909b','#ffc0bf','#fff0e4'], drift: '#ffa9ae' },
-  { name: 'Autumn', fog: '#edd4a7', water: '#356968', sun: '#ffdd9d', grass: '#adb05a', leaves: ['#b94c16','#e88a12','#ffbc24','#ffe476'], drift: '#ffc940' },
-  { name: 'Winter', fog: '#c8e1ec', water: '#285671', sun: '#fff4de', grass: '#deedee', leaves: ['#265152','#4e7774','#bad2d6','#f6ffff'], drift: '#ffffff' },
-  { name: 'Summer', fog: '#abd7e1', water: '#146869', sun: '#fff3d7', grass: '#75a145', leaves: ['#1f5834','#408039','#7db03b','#b7d556'], drift: '#fff5c8' },
+  { id: 0, name: 'Spring', fog: '#bcdad9', water: '#236d71', sun: '#fff0cf', grass: '#85ac56', leaves: ['#bd6371','#ea909b','#ffc0bf','#fff0e4'], drift: '#ffa9ae' },
+  { id: 1, name: 'Autumn', fog: '#edd4a7', water: '#356968', sun: '#ffdd9d', grass: '#adb05a', leaves: ['#b94c16','#e88a12','#ffbc24','#ffe476'], drift: '#ffc940' },
+  { id: 5, name: 'Harvest', fog: '#ffcf99', water: '#367978', sun: '#ffd297', grass: '#bf994c', leaves: ['#9f4133','#d57a2c','#f4ad33','#ffdd78'], drift: '#ffcd58' },
+  { id: 3, name: 'Summer', fog: '#abd7e1', water: '#146869', sun: '#fff3d7', grass: '#75a145', leaves: ['#1f5834','#408039','#7db03b','#b7d556'], drift: '#fff5c8' },
+  { id: 4, name: 'Monsoon', fog: '#9fc5ce', water: '#17546b', sun: '#daf5ff', grass: '#51985c', leaves: ['#105456','#218475','#61ba88','#abeabc'], drift: '#a2eaff' },
+  { id: 2, name: 'Winter', fog: '#c8e1ec', water: '#285671', sun: '#fff4de', grass: '#deedee', leaves: ['#265152','#4e7774','#bad2d6','#f6ffff'], drift: '#ffffff' },
+  { id: 6, name: 'Bloom', fog: '#ffcbcb', water: '#664465', sun: '#ffdfb4', grass: '#93a95d', leaves: ['#992450','#df4273','#ff92a2','#ffe2c5'], drift: '#ff8398' },
 ]
 
 export const landmarks = [
@@ -24,15 +28,16 @@ export const landmarks = [
   { name: 'Firecrackers', action: 'Start the birthday fireworks', walk: 0, message: 'Happy birthday, Mummy!' },
   { name: 'Cake', action: 'Make a wish', walk: -1.62, message: 'Make a wish, Mummy!' },
   { name: 'Boat', action: 'Ride the paper boat', walk: -2.25, message: 'Use the arrows to steer. Tap Return to come ashore.' },
-  { name: 'Jump', action: 'Walk to the spring pad', walk: 1.94, message: 'A little leap from the lotus pad!' },
+  { name: 'Jump', action: 'Walk to the spring pad', walk: 1, message: 'A little leap from the lotus pad!' },
   {name:'Well',action:'Drop a coin',walk:-3.2,message:'A wish for you…'},
   {name:'Bouquet',action:'Pick a flower',walk:-.55,message:'A flower for Mummy.'},
   {name:'Peacock',action:'Meet the peacock',walk:3.1,message:'A fan of emerald feathers.'},
   {name:'Diyas',action:'Light the floating lamps',walk:1,message:'A light for every wish.'},
 ]
 
-export function buildGarden(index: number) {
-  const season = seasons[index]
+export function buildGarden(chapter: number) {
+  const season = seasons[chapter]
+  const index = season.id
   const winter = index === 2
   let seed = 413
   const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647
@@ -293,7 +298,7 @@ export function buildGarden(index: number) {
         const tone = Math.min(3,Math.max(0,Math.floor(y*4+rand()*1.6+.56)))
         part('rock',season.leaves[tone],cx+r*Math.cos(a),cy+y,cz+r*Math.sin(a),.26+rand()*.26,.17+rand()*.16,.34,rand()*.35,a)
       }
-      if(index<2) {
+      if(index<2 || index>=5) {
         // Smaller sprays catch light around the perimeter of each crown.
         for(let j=0;j<165;j++) {
           const a=rand()*Math.PI*2, r=.5+rand()*.73, h=rand()*.95-.29*r
@@ -395,7 +400,7 @@ export function buildGarden(index: number) {
     part('blade',cream,.156*Math.sin(a),.077,.156*Math.cos(a),.059,.016,.118,0,a)
   }
   const pad=assemble(root,12)
-  pad.position.set(landmarks[12].walk,.59,1.78)
+  boardwalk.getPointAt(jumpPoint,pad.position)
 
   const deck = walkway(winter)
   root.add(deck)
@@ -482,7 +487,7 @@ export function buildGarden(index: number) {
     })
     return {bird,wings}
   })
-  const drift = index<2 ? driftingLeaves(index===1,rand) : null
+  const drift = index<2 || index>=5 ? driftingLeaves(index===1 || index===5,rand) : null
   if(drift) root.add(drift.leaves)
   // Stone wishing well, spindle and bucket.
   for(let i=0;i<12;i++){
@@ -520,9 +525,39 @@ export function buildGarden(index: number) {
   }
   const fan=assemble(peacock)
   fan.position.set(0,.21,-.17)
+  if (index === 5) {
+    // Wheat along both sides of the family path.
+    for (const side of [-1,1]) for (let i=0;i<65;i++) {
+      const x=side*(1.55+rand()*1.45), z=.97+rand()*.39
+      const y=.84+rand()*.43, lean=rand()*.24-.12
+      branch([x,.54,z],[x+lean,y,z],.012,'#bc812b')
+      part('blade',i%3 ? '#ffcf58' : '#fff1ae',x+lean,y,z,.045,.16,.04,0,0,-lean*2)
+    }
+    assemble(root)
+  }
+  if (index === 6) {
+    // A silk mandap behind the path, open towards the lake.
+    for (const x of [-1.05,2.05]) for (const z of [.58,1.31]) {
+      part('pole','#a51b42',x,1.54,z,.075,2,.075)
+      for (const y of [.64,.8,2.29,2.43]) part('pole',gold,x,y,z,.12,.09,.12)
+      for (let i=0;i<28;i++) {
+        part('ball',i%4 ? '#ffae20' : '#fff2ce',x+.086*Math.cos(i),.84+i*.055,z+.086*Math.sin(i),.055,.055,.055)
+      }
+    }
+    part('box','#ba204c',.5,2.51,.95,3.46,.15,1.12)
+    part('box',gold,.5,2.6,.95,3.5,.05,1.15)
+    for (let i=0;i<=90;i++) {
+      const x=-1.05+3.1*i/90
+      const sag=Math.abs(Math.sin(i*Math.PI/30))
+      part('ball',i%3 ? '#ff9d17' : '#fff1bc',x,2.45-.28*sag,1.53,.049,.055,.049)
+      part('ball',i%4 ? '#fc5576' : '#fff8dc',x,2.58,1.54,.065,.08,.07)
+      if (i%15===0) part('cone',gold,x,2.34-.28*sag,1.53,.08,.14,.08)
+    }
+    assemble(root)
+  }
   const family = new T.Group()
   root.add(family)
-  const people = chapters[index].map(({x,size,outfit,colour,skirt})=>{
+  const people = chapters[chapter].map(({x,size,outfit,colour,skirt})=>{
     const dress = skirt || outfit === 'dress'
     const hair = '#302035'
     const skin = '#d89468'
@@ -554,6 +589,22 @@ export function buildGarden(index: number) {
       for(let i=0;i<9;i++) part('ball',i%2 ? '#ffb52e' : '#fff1dd',(i-4)*.026,.485+(i-4)**2*.009,.109,.028,.028,.028)
     }
     if (outfit==='school') part('box',colour,0,.481,-.139,.24,.26,.125)
+    if (index===4 && outfit==='child') {
+      part('pole',timber,.28,.77,.08,.017,.92,.017)
+      branch([.18,.34,.04],[.28,.36,.08],.025,skin)
+      part('cone','#ffa920',.28,1.18,.08,.45,.23,.45)
+      part('ball',gold,.28,1.32,.08,.044,.052,.044)
+    }
+    if (index===6 && outfit==='groom') {
+      part('ball','#a21533',0,.955,0,.196,.127,.185)
+      part('pole',gold,0,.941,0,.195,.034,.19,0,0,.12)
+      part('blade','#fff2cc',.06,1.09,.143,.049,.128,.025,0,0,-.35)
+    }
+    if (index===6 && outfit==='bride') {
+      part('ball',colour,0,.92,-.066,.2,.161,.17)
+      part('cone',colour,0,.74,-.158,.245,.51,.095)
+      part('ball',gold,0,.895,.163,.026,.046,.023)
+    }
     const body = assemble(person)
     const hand=new T.Group()
     body.add(hand)

@@ -2,7 +2,7 @@ import { instruments, photoPhrase, playStep, stepsPerLoop } from './photoMusic'
 
 // Render once to an audio buffer. The loop stays in time even on slow WebGL frames.
 async function score(season:number) {
-  const beat=[.375,.31,.46,.35][season]
+  const beat=[.375,.31,.46,.35,.295,.39,.325][season]
   const duration=beat*stepsPerLoop*4
   const rate=32000
   const audio=new OfflineAudioContext(1,rate*(duration+2),rate)
@@ -38,7 +38,7 @@ export function islandMusic(context:AudioContext){
   gain.connect(context.destination)
   let disposed=false
   const source=context.createBufferSource()
-  let current=-1, version=0, active=true, ending=false
+  let current=-1, version=0, ending=false
   const cache=new Map<number,ReturnType<typeof score>>()
   const music=context.createGain()
   music.connect(gain)
@@ -80,7 +80,7 @@ export function islandMusic(context:AudioContext){
   let nextThunder=0
   noise.start()
   const bird=window.setInterval(()=>{
-    if(!active||ending||context.state!=='running')return
+    if(ending||context.state!=='running')return
     for(let i=0;i<3;i++){
       const at=context.currentTime+i*.144
       const osc=context.createOscillator(),env=context.createGain()
@@ -129,10 +129,6 @@ export function islandMusic(context:AudioContext){
           }
         }
       }
-    },
-    enable(value:boolean){
-      active=value
-      gain.gain.setTargetAtTime(value ? 1 : 0,context.currentTime,.045)
     },
     dispose(){disposed=true;clearInterval(bird);noise.stop();if(loop.buffer)loop.stop();gain.disconnect();bell.disconnect()},
   }

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { islandMusic } from './isleMusic'
 import { createIsle } from './isleScene'
-import { chapterLabels, scenes } from './story'
+import { chapterLabels } from './story'
 import { landmarks, seasons } from './garden'
 import { playStep } from './photoMusic'
 import { BirthdaySky } from './BirthdaySky'
-import { climates } from './isleMagic'
 import './isle3d.css'
 
 export default function Isle3D() {
@@ -18,21 +17,15 @@ export default function Isle3D() {
   const [fallback, setFallback] = useState(false)
   const [message, setMessage] = useState('')
   const [sailing, setSailing] = useState(false)
-  const [more, setMore] = useState(false)
-  const [music, setMusic] = useState(true)
   const track = useRef<ReturnType<typeof islandMusic> | null>(null)
   const [blooming, setBlooming] = useState(false)
   const [petal, setPetal] = useState(true)
   const [selected, setSelected] = useState(-1)
 
   const [stage,setStage]=useState(-1)
-  const [weather,setWeather]=useState(0)
-  const [photos,setPhotos]=useState<string[]>([])
   const memories=useRef<string[]>([])
-  const menu=useRef<HTMLDetailsElement>(null)
   const tune=useRef(0)
-  const bubbles=photos.length?photos:memories.current.filter(Boolean)
-  useEffect(()=>()=>photos.forEach(url=>URL.revokeObjectURL(url)),[photos])
+  const bubbles=memories.current.filter(Boolean)
 
   async function ring(chimes=false) {
     try {
@@ -62,7 +55,6 @@ export default function Isle3D() {
     if(id===1 && currentChapter.current===0) void ring(true)
     if(id===3) setBlooming(value=>!value)
     setSailing(world.current?.sailing ?? false)
-    setMore(false)
     if(id===7) setPetal(value=>!value)
   }
 
@@ -82,7 +74,7 @@ export default function Isle3D() {
         const context = sound.current ??= new AudioContext()
         track.current ??= islandMusic(context)
         if(context.state!=='running') void context.resume().catch(()=>{})
-      } catch { setMusic(false) }
+      } catch { /* Retry on the next user interaction. */ }
     }
     startMusic()
     window.addEventListener('pointerdown',startMusic)
@@ -115,7 +107,6 @@ export default function Isle3D() {
     currentChapter.current = index
     setChapter(index)
     setSailing(false)
-    setMore(false)
     setSelected(-1)
     setMessage('')
   }
@@ -137,49 +128,17 @@ export default function Isle3D() {
     <canvas ref={canvas} aria-label={''+chapterLabels[chapter]+'. Drag to orbit, pinch or scroll to zoom.'}/>
     {stage<0 ? <>
     <header>
-      <button aria-pressed={music} onClick={()=>{
-        track.current?.enable(!music)
-        setMusic(!music)
-      }}>{music ? 'Music on' : 'Music off'}</button>
-      <details ref={menu} className="isle-settings">
-        <summary>Options</summary>
-        <div>
-          <label>Weather <select value={weather} onChange={e=>{
-            const index=Number(e.target.value)
-            setWeather(index)
-            world.current?.weather(index)
-            if(index===3){world.current?.light(false);setNight(false)}
-          }}>{climates.map((name,i)=><option key={name} value={i}>{name}</option>)}</select></label>
-          <label>Family photos · {photos.length} selected
-            <input type="file" multiple accept="image/*" onChange={e=>{
-              setPhotos(Array.from(e.target.files??[]).slice(0,8).map(file=>URL.createObjectURL(file)))
-            }}/>
-          </label>
-          <small>Up to 8 photos stay in this tab. Refresh to clear them.</small>
-          <button onClick={()=>world.current?.finale(true)}>Play birthday finale</button>
-        </div>
-      </details>
+      <button className="isle-play-finale" onClick={()=>world.current?.finale(true)}>Finale</button>
       <button onClick={()=>world.current?.reset()}>Reset view</button>
       <button onClick={()=>{world.current?.light(!night);setNight(!night)}}>{night ? '☀ Day' : '☾ Night'}</button>
     </header>
     {night && <BirthdaySky/>}
-    <section className="isle-chapter" key={chapter} aria-live="polite">
-      <p> {seasons[chapter].name}</p>
-      <h1>{scenes[chapter].name}</h1>
-      <p>{scenes[chapter].caption}</p>
-    </section>
     <footer>
-      <p role="status">{status || 'Drag to orbit · Pinch or scroll to zoom · Walk to either end to change seasons'}</p>
-      <nav className="isle-actions" data-more={more} aria-label="Garden activities">
-        {landmarks.map(({name,action},i)=><button key={name} data-selected={i===selected}
-          aria-pressed={i===7 ? petal : i===11 ? sailing : undefined}
-          title={i===3 && blooming ? 'Close the flowers' : i===11 && sailing ? 'Return to shore' : i===7 && !petal ? 'Unfold the giant petal' : action}
-          onClick={()=>visit(i)}>{i===1 ? ['Blossoms','Ginkgo','Snow tree','Willow'][chapter] : i===11 && sailing ? 'Return' : name}</button>)}
-        <button className="isle-more" aria-expanded={more} onClick={()=>setMore(v=>!v)}>{more ? 'Less' : 'More'}</button>
-      </nav>
+      {status && <p role="status">{status}</p>}
+      {sailing && <button className="isle-return" onClick={()=>visit(11)}>Return to shore</button>}
       <nav className="isle-seasons" aria-label="Story seasons">
         <button onClick={()=>changeChapter(chapter-1)} aria-label="Previous season">‹</button>
-        {seasons.map(({name},i)=><button key={name} aria-pressed={chapter===i} onClick={()=>changeChapter(i)}>{name}</button>)}
+        {seasons.map(({name},i)=><button key={name} data-number={i+1} aria-label={name} aria-pressed={chapter===i} onClick={()=>changeChapter(i)}>{name}</button>)}
         <button onClick={()=>changeChapter(chapter+1)} aria-label="Next season">›</button>
       </nav>
     </footer>
